@@ -1,0 +1,193 @@
+   Compiling syn v2.0.119
+   Compiling num-traits v0.2.19
+   Compiling block-padding v0.3.3
+   Compiling inout v0.1.4
+   Compiling cipher v0.4.4
+   Compiling aes v0.8.4
+   Compiling atoi v2.0.0
+   Compiling vcpkg v0.2.15
+   Compiling ctr v0.9.2
+   Compiling float-cmp v0.10.0
+   Compiling num-integer v0.1.47
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling openssl-sys v0.9.118
+   Compiling aes-gcm v0.10.3
+   Compiling meno-core v0.1.0 (/workspace/output/meno/crates/core)
+   Compiling prettyplease v0.2.37
+   Compiling libdbus-sys v0.2.7
+   Compiling ahash v0.8.12
+   Compiling tracing-attributes v0.1.31
+   Compiling zeroize_derive v1.5.0
+   Compiling zeroize v1.9.1
+   Compiling tracing v0.1.44
+   Compiling rustls-pki-types v1.16.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls-webpki v0.103.17
+   Compiling h2 v0.4.20
+   Compiling rustls v0.23.46
+   Compiling hyper v1.12.0
+   Compiling webpki-roots v1.0.12
+   Compiling hyper-util v0.1.21
+   Compiling tower v0.5.3
+   Compiling tokio-rustls v0.26.6
+   Compiling prost-derive v0.13.5
+   Compiling hyper-rustls v0.27.10
+   Compiling tower-http v0.6.11
+   Compiling prost v0.13.5
+   Compiling prost-types v0.13.5
+   Compiling reqwest v0.12.28
+   Compiling axum-core v0.5.6
+   Compiling sqlx-core v0.8.6
+   Compiling axum v0.8.9
+   Compiling sqlx-postgres v0.8.6
+   Compiling prost-build v0.13.5
+   Compiling webpki-roots v0.26.11
+   Compiling pin-project-internal v1.1.13
+   Compiling pin-project v1.1.13
+   Compiling sqlx-macros-core v0.8.6
+   Compiling tonic-build v0.12.3
+   Compiling rustls-native-certs v0.8.5
+   Compiling async-stream-impl v0.3.6
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling curve25519-dalek v4.1.3
+   Compiling async-stream v0.3.6
+   Compiling meno-backend v0.1.0 (/workspace/output/meno/backend)
+   Compiling sqlx-macros v0.8.6
+   Compiling tower v0.4.13
+   Compiling hyper-timeout v0.5.2
+   Compiling axum v0.7.9
+   Compiling rustls-pemfile v2.2.0
+   Compiling fred-macros v0.1.0
+   Compiling fred v10.1.0
+   Compiling tonic v0.12.3
+   Compiling sqlx v0.8.6
+   Compiling ed25519-dalek v2.2.0
+   Compiling num-bigint v0.4.8
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling libsqlite3-sys v0.30.1
+   Compiling num-complex v0.4.6
+   Compiling num v0.4.3
+   Compiling hashbrown v0.14.5
+   Compiling dbus v0.9.12
+   Compiling cbc v0.1.2
+   Compiling dbus-secret-service v4.1.0
+   Compiling hashlink v0.9.1
+   Compiling meno-virtual-camera v0.1.0 (/workspace/output/meno/crates/virtual-camera)
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling keyring v3.6.3
+   Compiling meno-demo v0.1.0 (/workspace/output/meno/crates/demo)
+   Compiling meno-shared v0.1.0 (/workspace/output/meno/shared)
+   Compiling rusqlite v0.32.1
+   Compiling meno-api-client v0.1.0 (/workspace/output/meno/crates/api-client)
+    Finished `test` profile [unoptimized] target(s) in 1m 34s
+     Running unittests src/lib.rs (target/debug/build/meno-api-client/36f9783f5923afdb/out/meno_api_client-36f9783f5923afdb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pipeline.rs (target/debug/build/meno-api-client/9eb9c79385aaa149/out/pipeline-9eb9c79385aaa149)
+
+running 3 tests
+test payment_required_stops_pipeline ... ok
+test rejects_malformed_frames_and_insecure_origins ... ok
+test capture_http_output_drops_backlog ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running unittests src/lib.rs (target/debug/build/meno-backend/eb3d25772381f934/out/meno_backend-eb3d25772381f934)
+
+running 2 tests
+test payments::tests::signature_rejects_tampering_and_replay ... ok
+test secrets::tests::authenticated_encryption_rejects_tampering ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/load_hotpaths.rs (target/debug/build/meno-backend/675fd98b7f8895c8/out/load_hotpaths-675fd98b7f8895c8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/meno-backend/e0774b0c9b4362cd/out/meno_backend-e0774b0c9b4362cd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admin.rs (target/debug/build/meno-backend/e7ec1eaa92560e9e/out/admin-e7ec1eaa92560e9e)
+
+running 5 tests
+test account_list_allows_customers_without_paid_licenses ... ok
+test admin_credit_adjustment_is_idempotent_and_audited ... ok
+test admin_routes_reject_regular_and_suspended_accounts ... ok
+test logout_revokes_refresh_token ... ok
+test refresh_token_can_only_be_used_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/ledger.rs (target/debug/build/meno-backend/cd95abeea279a235/out/ledger-cd95abeea279a235)
+
+running 3 tests
+test duplicate_webhooks_credit_once ... ok
+test concurrent_reservations_never_overspend ... ok
+test idempotency_conflict_and_settlement ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running unittests src/lib.rs (target/debug/build/meno-core/dac4107a79ec34e0/out/meno_core-dac4107a79ec34e0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/meno-demo/d60d65cd703229b7/out/meno_demo-d60d65cd703229b7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/meno-shared/01af110553026385/out/meno_shared-01af110553026385)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/meno-virtual-camera/ebef993163c29afd/out/meno_virtual_camera-ebef993163c29afd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meno_api_client
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meno_backend
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meno_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meno_shared
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meno_virtual_camera
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

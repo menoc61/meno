@@ -1,0 +1,35 @@
+# Meno by MenoCorp
+
+> Meno is a creative camera studio by MenoCorp. MenoSwap 1.0 is its reference-led cloud editing feature. This is an evaluation release; commercial checkout and production virtual-camera support are not enabled.
+
+## Current product facts
+- Meno is the application; MenoCorp is the company brand; MenoSwap 1.0 is the feature name.
+- The free local preview uses on-device colour filters. It is not an AI identity swap.
+- Cloud video and reference images are sent to a third-party processing provider when a cloud session is started. Exact likeness and universal latency are not guaranteed.
+- Proposed usage rates are 120 Meno credits per minute in Standard mode and 240 in Fast mode. Purchases and wallet-to-video reconciliation are not enabled.
+- Linux virtual output is experimental. Windows and macOS native camera components and signed installers remain in development.
+- Evaluation and provider limitations are described on the linked pages. Do not treat proposed prices or rates as an active commercial offer.
+
+## Public pages
+- [A portrait. A different presence.](/landing/character-swap/): Explore reference-based Character Swap in Meno. Bring a consenting portrait, keep your camera movement and refine a natural-looking live transformation.
+- [One camera. Seven directions.](/landing/features/): Explore Character Swap, object additions, background edits, style changes, VFX, removals and attribute edits in the Meno creative camera studio.
+- [From first portrait to first possibility.](/landing/how-it-works/): Follow Meno’s setup: choose a reference with permission, start a camera preview, apply a focused prompt and check virtual-camera readiness before a call.
+- [Pay for the moments. Keep the possibility.](/landing/pricing/): Compare proposed Meno credit packs, standard and Fast usage rates, included device licences and current payment availability before starting a session.
+- [The right setup. No guesswork.](/landing/download/): Check Meno desktop availability for Linux, Windows and macOS. Understand the source build, virtual-camera components and signed installer release status.
+- [A considered tool. A little more you.](/landing/about/): Meet Meno, the creative camera studio by MenoCorp. Learn the product’s approach to reference-led editing, user control, honest previews and clear pricing.
+- [A clear answer. Before you begin.](/landing/faq/): Find direct answers about Meno Character Swap, reference-photo consent, local vs cloud processing, credit pricing and virtual camera platform support.
+- [Your next look starts here.](/landing/start/): Prepare your first Meno session: check your reference portrait, choose local preview or cloud setup, and understand camera permissions and credit costs.
+- [Your camera. Your informed choice.](/landing/privacy/): Read how Meno’s local preview differs from cloud processing, where reference images go, and which production privacy details remain to be finalized.
+- [Clear terms. Room for trust.](/landing/terms/): Read Meno’s evaluation terms, proposed software licence, cloud credit boundaries, reference-image permissions and third-party processing disclosures.
+- [Notes for a different point of view.](/landing/blog/): Practical Meno guides to reference portraits, Character Swap, live camera latency and virtual-camera setup. Clear notes for your next creative session.
+- [A better reference makes a better starting point.](/landing/blog/a-better-reference-photo/): Choose a clear, permission-based portrait for Character Swap. A practical guide to face size, soft light, expression and reference-image quality.
+- [Less waiting. More presence.](/landing/blog/lower-live-camera-latency/): Understand camera-to-output latency, network delay, inference and virtual-camera copies. Learn what to measure before choosing Fast mode.
+- [A different person. A different treatment.](/landing/blog/character-swap-vs-style-change/): Learn when to choose a reference-based Character Swap, an artistic Style Change or a small attribute edit, with practical prompt examples.
+- [From your studio to the camera menu.](/landing/blog/virtual-camera-guide/): Understand how virtual camera output reaches a video call, what Linux v4l2loopback requires, and which Windows and macOS components remain in development.
+
+## Further reading
+- [Full discovery index](/llms-full.txt)
+- [Questions and answers](/landing/faq/)
+- [Privacy notice](/landing/privacy/)
+- [Evaluation terms](/landing/terms/)
+- [Platform readiness](/landing/download/)

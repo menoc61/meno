@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_audit(actor,target,action,reason,idempotency_key,request_hash) VALUES($1,$2,'credits.adjust',$3,$4,$5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e38437eb47d744168dc29efb7478a94f4ead82bd28df84dcd423b9959e3650a8"
+}

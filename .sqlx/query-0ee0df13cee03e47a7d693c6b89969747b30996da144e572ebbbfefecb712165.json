@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO wallets(user_id,available) VALUES($1,100)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0ee0df13cee03e47a7d693c6b89969747b30996da144e572ebbbfefecb712165"
+}

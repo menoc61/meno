@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE credit_packs SET amount_cents=$2,credits=$3,active=$4 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Int8",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "859c574a12cc0adcda899c445020cc7e7e060594d077bee39c35c9c9838c27c5"
+}

@@ -1,0 +1,63 @@
+name: meno
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
+      POSTGRES_DB: meno
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["meno-pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d meno"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Run npm run setup}"]
+    volumes: ["meno-redis:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 3s
+      retries: 20
+    environment: {REDIS_PASSWORD: "${REDIS_PASSWORD}"}
+  api:
+    build: {context: ., dockerfile: deployment/api.Dockerfile}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Run npm run setup}
+      REDIS_URL: ${REDIS_URL:?Run npm run setup}
+      JWT_SECRET: ${JWT_SECRET:?Run npm run setup}
+      MENO_SECRETS_MASTER_KEY: ${MENO_SECRETS_MASTER_KEY:?Run npm run setup}
+      MENO_LICENSE_SIGNING_KEY: ${MENO_LICENSE_SIGNING_KEY:?Run npm run setup}
+      MENO_HTTP_BIND: 0.0.0.0:4318
+      MENO_GRPC_BIND: 0.0.0.0:4319
+      MENO_LOCAL_TOKEN_BROKER: ${MENO_LOCAL_TOKEN_BROKER:-0}
+      DECART_API_KEY: ${DECART_API_KEY:-}
+      MENO_ENV: development
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      MENO_PUBLIC_ORIGIN: ${MENO_PUBLIC_ORIGIN:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:4318:4318"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4318/health"]
+      interval: 5s
+      retries: 30
+  admin:
+    build: {context: ., dockerfile: admin/Dockerfile}
+    environment:
+      MENO_API_ORIGIN: http://api:4318
+      MENO_ADMIN_ORIGIN: ${MENO_ADMIN_ORIGIN:-http://localhost:3001}
+      REDIS_URL: ${REDIS_URL:?Run npm run setup}
+      MENO_ADMIN_SESSION_KEY: ${MENO_ADMIN_SESSION_KEY:?Run npm run setup}
+      MENO_LOCAL_EVALUATION: '1'
+    depends_on: {api: {condition: service_healthy}}
+    ports: ["127.0.0.1:3001:3001"]
+  studio:
+    build: {context: ., dockerfile: deployment/studio.Dockerfile}
+    depends_on: {api: {condition: service_healthy}}
+    ports: ["127.0.0.1:1420:8080"]
+volumes:
+  meno-pg:
+  meno-redis:

@@ -1,0 +1,6 @@
+import 'server-only';
+import {ServiceError} from './security';
+export function backendOrigin(){const origin=process.env.MENO_API_ORIGIN;if(!origin)throw new ServiceError(503,'The API service is not configured');const url=new URL(origin);if(url.username||url.password||url.search||url.hash||url.pathname!=='/')throw new ServiceError(503,'Invalid API origin');if(process.env.NODE_ENV==='production'&&url.protocol!=='https:'&&process.env.MENO_LOCAL_EVALUATION!=='1')throw new ServiceError(503,'The API service requires HTTPS');return url.origin}
+export async function upstream<T>(path:string,init:RequestInit={}):Promise<T>{if(!path.startsWith('/api/v1/'))throw new ServiceError(400,'Unsupported API path');let response:Response;try{response=await fetch(backendOrigin()+path,{...init,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000),headers:{'Content-Type':'application/json',...init.headers}})}catch(e){if(e instanceof ServiceError)throw e;throw new ServiceError(503,'The API service is unavailable')}
+ if(!response.ok){const data=await response.json().catch(()=>null);throw new ServiceError(response.status,typeof data?.error==='string'?data.error:'The operation could not be completed')}
+ if(response.status===204)return undefined as T;return response.json();}

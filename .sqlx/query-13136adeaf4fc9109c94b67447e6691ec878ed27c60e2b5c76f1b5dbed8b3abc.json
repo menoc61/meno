@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO reservations(id,user_id,idempotency_key,model,duration_seconds,fast,reserved) VALUES($1,$2,$3,$4,$5,$6,$7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13136adeaf4fc9109c94b67447e6691ec878ed27c60e2b5c76f1b5dbed8b3abc"
+}

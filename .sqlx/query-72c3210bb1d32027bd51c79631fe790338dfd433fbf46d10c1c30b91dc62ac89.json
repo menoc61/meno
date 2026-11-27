@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE(SUM(available),0)::bigint AS \"available!\",COALESCE(SUM(reserved),0)::bigint AS \"reserved!\" FROM wallets",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "available!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "reserved!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "72c3210bb1d32027bd51c79631fe790338dfd433fbf46d10c1c30b91dc62ac89"
+}

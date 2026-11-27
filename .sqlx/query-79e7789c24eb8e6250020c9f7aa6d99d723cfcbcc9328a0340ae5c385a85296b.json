@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO provider_secrets(name,ciphertext,nonce,updated_by) VALUES('video-provider',$1,$2,$3) ON CONFLICT(name) DO UPDATE SET ciphertext=EXCLUDED.ciphertext,nonce=EXCLUDED.nonce,updated_by=EXCLUDED.updated_by,updated_at=now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "79e7789c24eb8e6250020c9f7aa6d99d723cfcbcc9328a0340ae5c385a85296b"
+}

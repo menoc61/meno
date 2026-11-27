@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ledger_entries(user_id,event,available_delta,reserved_delta) VALUES($1,'admin_adjustment',$2,0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0a8a270b13078ccc637a94319e3b780a1c7cdec33150c155810ad5cdd43db46"
+}

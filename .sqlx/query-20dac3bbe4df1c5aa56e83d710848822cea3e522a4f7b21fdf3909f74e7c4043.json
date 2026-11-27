@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_audit(actor,target,action,reason,idempotency_key,request_hash) VALUES($1,$2,'license.update',$3,$4,'')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20dac3bbe4df1c5aa56e83d710848822cea3e522a4f7b21fdf3909f74e7c4043"
+}

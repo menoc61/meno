@@ -1,0 +1,2 @@
+"use client";
+export default function Error({reset}:{reset:()=>void}){return <main className="flex min-h-screen flex-col items-center justify-center gap-5 p-8"><h1 className="text-2xl font-semibold">The workspace could not load.</h1><p className="text-muted-foreground">Check the API and session services, then try again.</p><button className="rounded-lg bg-primary px-5 py-3 text-white" onClick={reset}>Try again</button></main>}

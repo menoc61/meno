@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_audit(actor,action,reason,idempotency_key,request_hash) VALUES($1,'template.update',$2,$3,'')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4954729153ae1b0887fe0f34e743a15bb7dd280b720b715874a1be9bf5074f2f"
+}

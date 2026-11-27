@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Preview build: set MENO_SITE_ORIGIN to generate indexable marketing pages.

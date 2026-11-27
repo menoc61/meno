@@ -1,0 +1,16 @@
+target/
+node_modules/
+dist/
+*.db*
+.env
+*.key
+
+test-results/
+playwright-report/
+*.tsbuildinfo
+release-config.json
+
+.local/
+.next/
+legacy-tests/
+*.zip

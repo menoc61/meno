@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO entitlements(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "417eb0c494a5caae94c30c91e91db679c4a6bc35c437d70dc6190273ff961298"
+}

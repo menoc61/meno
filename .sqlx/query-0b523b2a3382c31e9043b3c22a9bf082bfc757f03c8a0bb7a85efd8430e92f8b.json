@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO purchases(id,user_id,idempotency_key,amount_cents,credits,checkout_id) VALUES($1,$2,'test',1000,1000,'cs_test')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b523b2a3382c31e9043b3c22a9bf082bfc757f03c8a0bb7a85efd8430e92f8b"
+}

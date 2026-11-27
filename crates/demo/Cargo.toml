@@ -1,0 +1,10 @@
+[package]
+name = "meno-demo"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+meno-core = { path = "../core" }
+meno-virtual-camera = { path = "../virtual-camera" }
+anyhow.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

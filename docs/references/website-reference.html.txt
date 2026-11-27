@@ -1,0 +1,1407 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARA DELIVERY â€” Same-Day Courier & Tracked Parcels</title>
+<meta name="description" content="Tara Delivery â€” same-day courier, scheduled delivery, warehousing and live fleet tracking. Track your parcel to the minute, nationwide.">
+<style>
+  /* ============================================================
+     TARA DELIVERY â€” Landing Prototype
+     Swiss grid Â· Bauhaus minimalism Â· Awwwards-grade execution
+     (Architecture retained from template; re-themed Tara green)
+     ============================================================ */
+
+  /* ---------- Reset ---------- */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  img,video,svg{display:block;max-width:100%}
+  button,input{font:inherit;color:inherit;background:none;border:0}
+  a{color:inherit;text-decoration:none}
+  ul,ol{list-style:none}
+  ::selection{background:var(--ink);color:var(--paper)}
+
+  /* ---------- Tokens ---------- */
+  :root{
+    /* Neutral warm paper / ink */
+    --ink:        #14140F;     /* near-black with a warm undertone */
+    --paper:      #F4F2EC;     /* warm off-white, like raw paper */
+    --paper-2:    #EAE7DF;     /* slightly deeper paper */
+    --g-100:      #DCD9D2;     /* hairline / dividers */
+    --g-200:      #B8B5AE;     /* cool mid grey */
+    --g-300:      #8A8780;     /* caption grey */
+    --g-400:      #5A5852;     /* body grey */
+
+    /* Tara green accents (replaces wood tones) */
+    --green-1:    #16a34a;     /* primary green */
+    --green-2:    #15803c;     /* deep green */
+    --green-3:    #14532d;     /* darkest green */
+
+    /* Geometry */
+    --gutter:     24px;
+    --col:        12;
+    --maxw:       1640px;
+    --pad-x:      clamp(20px, 3.5vw, 56px);
+
+    /* Type */
+    --sans:       "Helvetica Neue", "Inter", "Arial", system-ui, sans-serif;
+    --mono:       "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+    /* Motion */
+    --ease:       cubic-bezier(.65,.05,.36,1);
+    --ease-soft:  cubic-bezier(.22,.61,.36,1);
+  }
+
+  /* ---------- Base ---------- */
+  html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;background:var(--paper);color:var(--ink)}
+  body{
+    font-family:var(--sans);
+    font-weight:400;
+    line-height:1.5;
+    letter-spacing:-0.005em;
+    overflow-x:hidden;
+    cursor:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode:multiply;opacity:.5;
+  }
+  @media (max-width:900px){body{cursor:auto}}
+
+  /* Custom cursor */
+  .cursor{
+    position:fixed;top:0;left:0;width:14px;height:14px;border:1px solid var(--ink);
+    border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+    transition:width .3s var(--ease),height .3s var(--ease),background .3s var(--ease),border-color .3s var(--ease),opacity .3s var(--ease);
+    mix-blend-mode:difference;
+  }
+  .cursor.is-hover{width:48px;height:48px;background:var(--paper);border-color:var(--paper)}
+  .cursor.is-drag{width:64px;height:64px;background:var(--green-1);border-color:var(--green-1)}
+  @media (max-width:900px){.cursor{display:none}}
+
+  /* ---------- Typography ---------- */
+  .display{
+    font-family:var(--sans);
+    font-weight:500;
+    letter-spacing:-0.035em;
+    line-height:0.92;
+  }
+  .label{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--g-400);
+  }
+  .num{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ============================================================
+     NAV
+     ============================================================ */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    padding:22px var(--pad-x);
+    transition:background .5s var(--ease),color .5s var(--ease),padding .5s var(--ease);
+  }
+  .nav.is-light{color:var(--paper)}
+  .nav.is-dark{color:var(--ink)}
+  .nav.is-stuck{background:rgba(244,242,236,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:var(--ink);padding:14px var(--pad-x)}
+  .nav.is-stuck.is-light{color:var(--ink)}
+  .nav__logo{
+    display:flex;align-items:center;gap:10px;
+    font-weight:500;letter-spacing:0.04em;font-size:14px;
+  }
+  .nav__logo .mark{
+    width:22px;height:22px;border:1.5px solid currentColor;display:inline-grid;place-items:center;
+  }
+  .nav__logo .mark::before{content:"";width:8px;height:8px;background:var(--green-1)}
+  .nav.is-stuck .nav__logo .mark::before{background:var(--green-1)}
+  .nav__menu{
+    display:flex;gap:36px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+  }
+  .nav__menu a{position:relative;padding:6px 0}
+  .nav__menu a::after{
+    content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;
+    transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease);
+  }
+  .nav__menu a:hover::after{transform:scaleX(1)}
+  .nav__meta{
+    justify-self:end;display:flex;align-items:center;gap:24px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+  }
+  .nav__meta .dot{width:6px;height:6px;border-radius:50%;background:var(--green-1);animation:pulse 2.4s var(--ease) infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+  .nav__burger{display:none}
+  @media (max-width:900px){
+    .nav{grid-template-columns:1fr auto}
+    .nav__menu,.nav__meta .txt{display:none}
+    .nav__burger{display:flex;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid currentColor}
+    .nav__burger span{display:block;width:16px;height:1px;background:currentColor;position:relative}
+    .nav__burger span::before,.nav__burger span::after{content:"";position:absolute;left:0;width:16px;height:1px;background:currentColor}
+    .nav__burger span::before{top:-5px}.nav__burger span::after{top:5px}
+  }
+
+  /* ============================================================
+     HERO CAROUSEL
+     ============================================================ */
+  .hero{
+    position:relative;height:100vh;min-height:680px;width:100%;overflow:hidden;
+    color:var(--paper);
+    background:var(--ink);
+  }
+  .hero__track{position:absolute;inset:0;display:flex;height:100%;will-change:transform}
+  .hero__slide{
+    position:relative;flex:0 0 100%;height:100%;overflow:hidden;
+  }
+  .hero__slide video,.hero__slide .ph{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  }
+  .hero__slide .ph{
+    background-position:center;background-size:cover;
+    background-image:linear-gradient(135deg, var(--g-200), var(--g-100));
+  }
+
+  /* Cinematic Ken Burns on the hero media */
+  .hero__slide.is-active video,
+  .hero__slide.is-active .ph{
+    animation:kenburns 18s var(--ease) both;
+  }
+  @keyframes kenburns{
+    0%   {transform:scale(1.02) translate3d(0,0,0)}
+    100% {transform:scale(1.12) translate3d(-1.2%, -1%, 0)}
+  }
+  .hero__slide[data-zoom="2"].is-active video,
+  .hero__slide[data-zoom="2"].is-active .ph{
+    animation:kenburns2 22s var(--ease) both;
+  }
+  @keyframes kenburns2{
+    0%   {transform:scale(1.05) translate3d(0,0,0)}
+    50%  {transform:scale(1.10) translate3d(.8%, -.6%, 0)}
+    100% {transform:scale(1.14) translate3d(-.5%, -.9%, 0)}
+  }
+  .hero__slide[data-zoom="3"].is-active video,
+  .hero__slide[data-zoom="3"].is-active .ph{
+    animation:kenburns3 20s var(--ease) both;
+  }
+  @keyframes kenburns3{
+    0%   {transform:scale(1.08) translate3d(0,0,0)}
+    100% {transform:scale(1.04) translate3d(1%, 1.2%, 0)}
+  }
+  .hero__slide::after{
+    content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.55) 100%);
+    pointer-events:none;
+  }
+  .hero__slide .grain{
+    position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.4;mix-blend-mode:overlay;pointer-events:none;
+  }
+
+  /* Hero content (overlay) */
+  .hero__overlay{
+    position:relative;height:100%;width:100%;display:grid;grid-template-rows:auto 1fr auto;
+    padding:120px var(--pad-x) 36px;
+  }
+  .hero__top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;z-index:2}
+  .hero__top .label{color:rgba(255,255,255,.7)}
+  .hero__top .coord{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.7);
+    text-align:right;line-height:1.7;
+  }
+  .hero__center{position:relative;z-index:2;display:flex;align-items:flex-end}
+  .hero__title{
+    font-size:clamp(56px, 11vw, 220px);
+    font-weight:500;letter-spacing:-0.04em;line-height:0.86;
+    color:var(--paper);
+    max-width:min(100%,12ch);
+  }
+  .hero__title em{font-style:italic;font-weight:300;color:var(--green-1);display:block}
+  .hero__bottom{
+    position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:end;
+  }
+  .hero__meta{
+    display:flex;flex-direction:column;gap:6px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(255,255,255,.85);line-height:1.6;
+  }
+  .hero__meta .v{color:#fff;font-weight:500;letter-spacing:.06em}
+  .hero__count{
+    justify-self:center;display:flex;align-items:center;gap:14px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#fff;
+  }
+  .hero__count .cur{font-size:22px;font-weight:500}
+  .hero__count .bar{width:120px;height:1px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+  .hero__count .bar i{position:absolute;left:0;top:0;height:100%;width:0;background:#fff;transition:width .1s linear}
+  .hero__nav{justify-self:end;display:flex;gap:10px}
+
+  /* Hero scroll prompt */
+  .hero__scroll{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:rgba(255,255,255,.7);font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+    pointer-events:none;
+  }
+  .hero__scroll .line{
+    width:1px;height:42px;background:rgba(255,255,255,.4);position:relative;overflow:hidden;
+  }
+  .hero__scroll .line::after{
+    content:"";position:absolute;left:0;top:0;width:100%;height:14px;background:#fff;
+    animation:drop 2.4s var(--ease) infinite;
+  }
+  @keyframes drop{0%{transform:translateY(-100%)}60%{transform:translateY(100%)}100%{transform:translateY(100%)}}
+  @media (max-width:900px){.hero__scroll{display:none}}
+  .hero__btn{
+    width:46px;height:46px;border:1px solid rgba(255,255,255,.5);border-radius:50%;
+    display:grid;place-items:center;color:#fff;cursor:none;
+    transition:background .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease),transform .35s var(--ease);
+  }
+  .hero__btn:hover{background:#fff;color:var(--ink);border-color:#fff}
+  .hero__btn svg{width:14px;height:14px}
+  @media (max-width:900px){
+    .hero__overlay{padding:100px var(--pad-x) 28px}
+    .hero__top .coord{display:none}
+    .hero__bottom{grid-template-columns:1fr auto;gap:16px}
+    .hero__meta{font-size:10px}
+    .hero__count{font-size:10px;gap:8px}
+    .hero__count .bar{width:60px}
+    .hero__count .cur{font-size:16px}
+    .hero__nav{display:none}
+  }
+
+  /* Hero side label - vertical */
+  .hero__side{
+    position:absolute;left:var(--pad-x);top:50%;transform:translateY(-50%) rotate(-90deg);
+    transform-origin:left top;font-family:var(--mono);font-size:10px;letter-spacing:.3em;
+    text-transform:uppercase;color:rgba(255,255,255,.55);z-index:2;white-space:nowrap;
+  }
+  .hero__side span{color:#fff}
+  @media (max-width:900px){.hero__side{display:none}}
+
+  /* Hero right index */
+  .hero__right{
+    position:absolute;right:var(--pad-x);top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:18px;z-index:2;
+  }
+  .hero__right button{
+    width:36px;height:36px;display:grid;place-items:center;
+    color:rgba(255,255,255,.5);font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    border:1px solid transparent;border-radius:0;
+    transition:color .3s var(--ease),border-color .3s var(--ease);
+  }
+  .hero__right button.is-active{color:#fff;border-color:rgba(255,255,255,.5)}
+  .hero__right button:hover{color:#fff}
+  @media (max-width:900px){.hero__right{display:none}}
+
+  /* ============================================================
+     MARQUEE
+     ============================================================ */
+  .marquee{
+    background:var(--ink);color:var(--paper);
+    padding:18px 0;border-bottom:1px solid rgba(255,255,255,.08);
+    overflow:hidden;white-space:nowrap;
+  }
+  .marquee__inner{
+    display:inline-flex;gap:60px;align-items:center;
+    animation:scroll 38s linear infinite;
+    font-family:var(--sans);font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .marquee__inner span{display:inline-flex;align-items:center;gap:60px}
+  .marquee__inner .dot{width:6px;height:6px;background:var(--green-1);border-radius:50%;display:inline-block}
+  @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* ============================================================
+     GENERIC SECTION
+     ============================================================ */
+  section{position:relative}
+  .wrap{
+    max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);
+  }
+  .section-head{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);
+    padding:120px 0 56px;align-items:end;
+    border-top:1px solid var(--g-100);
+  }
+  .section-head .idx{grid-column:1/span 2;align-self:start}
+  .section-head .lbl{grid-column:3/span 4}
+  .section-head .ttl{grid-column:7/span 6;justify-self:end;text-align:right}
+  .section-head h2{
+    font-family:var(--sans);font-weight:500;letter-spacing:-0.025em;line-height:1.02;
+    font-size:clamp(34px,4.4vw,72px);
+  }
+  .section-head h2 em{color:var(--green-2);font-style:italic;font-weight:300}
+  .section-head .lbl{font-size:13px;line-height:1.7;max-width:42ch;color:var(--g-400)}
+  .section-head .lbl p+p{margin-top:14px}
+  @media (max-width:900px){
+    .section-head{grid-template-columns:1fr;gap:20px;padding:80px 0 40px}
+    .section-head .idx,.section-head .lbl,.section-head .ttl{grid-column:auto;text-align:left;justify-self:start}
+  }
+
+  /* ============================================================
+     INDEX / MARQUEE TITLE
+     ============================================================ */
+  .statement{padding:0 0 120px}
+  .statement__grid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);align-items:start;
+  }
+  .statement__lead{
+    grid-column:1/span 8;
+    font-size:clamp(28px,3.4vw,52px);line-height:1.18;letter-spacing:-0.02em;font-weight:400;
+  }
+  .statement__lead em{font-style:italic;font-weight:300;color:var(--green-2)}
+  .statement__side{
+    grid-column:9/span 4;align-self:end;display:flex;flex-direction:column;gap:24px;
+    font-size:14px;line-height:1.7;color:var(--g-400);
+  }
+  .statement__side .rule{height:1px;background:var(--g-100);width:100%}
+  .statement__side .signoff{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
+    display:flex;align-items:center;gap:10px;
+  }
+  .statement__side .signoff::before{content:"";width:24px;height:1px;background:var(--ink)}
+  @media (max-width:900px){
+    .statement{padding:0 0 80px}
+    .statement__lead,.statement__side{grid-column:1/-1}
+  }
+
+  /* ============================================================
+     PRINCIPLES (Why Tara)
+     ============================================================ */
+  .principles{background:var(--paper-2);padding:0 0 140px}
+  .principles__list{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);
+    border-top:1px solid var(--g-100);
+  }
+  .principle{
+    grid-column:span 3;padding:48px 28px 48px 0;
+    border-right:1px solid var(--g-100);
+    display:flex;flex-direction:column;gap:18px;position:relative;
+  }
+  .principle:last-child{border-right:0;padding-right:0}
+  .principle .n{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--g-300);
+  }
+  .principle h3{font-size:22px;font-weight:500;letter-spacing:-0.01em;line-height:1.2}
+  .principle p{font-size:14px;line-height:1.6;color:var(--g-400);max-width:32ch}
+  .principle .marker{position:absolute;top:48px;right:28px;width:18px;height:1px;background:var(--green-2)}
+  @media (max-width:900px){
+    .principles{padding-bottom:80px}
+    .principle{grid-column:span 6;border-right:0;border-bottom:1px solid var(--g-100);padding:32px 0}
+  }
+  @media (max-width:600px){
+    .principle{grid-column:1/-1}
+  }
+
+  /* ============================================================
+     WORKS / SERVICES
+     ============================================================ */
+  .works{padding:0 0 140px}
+  .works__grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);row-gap:120px}
+  .work{
+    position:relative;display:flex;flex-direction:column;gap:18px;
+  }
+  .work__media{
+    position:relative;overflow:hidden;background:var(--g-100);
+  }
+  .work__media::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(20,20,15,0) 60%, rgba(20,20,15,.06) 100%);
+    pointer-events:none;
+  }
+  .work__media img{
+    width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),filter 1.4s var(--ease);
+    filter:saturate(.9);
+  }
+  .work:hover .work__media img{transform:scale(1.04);filter:saturate(1)}
+  .work__media .badge{
+    position:absolute;left:18px;top:18px;z-index:2;
+    background:var(--paper);color:var(--ink);
+    padding:6px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .work__media .num-tag{
+    position:absolute;right:18px;bottom:18px;z-index:2;color:#fff;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  }
+  .work__meta{
+    display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;
+  }
+  .work__title{font-size:22px;font-weight:500;letter-spacing:-0.01em;line-height:1.15}
+  .work__title em{font-style:italic;font-weight:300;color:var(--green-2)}
+  .work__sub{font-size:13px;color:var(--g-400);line-height:1.55;max-width:48ch;margin-top:4px}
+  .work__specs{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+    padding-top:14px;border-top:1px solid var(--g-100);font-family:var(--mono);font-size:10px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--g-400);
+  }
+  .work__specs div{display:flex;flex-direction:column;gap:4px}
+  .work__specs strong{color:var(--ink);font-weight:500}
+
+  /* asymmetric layout */
+  .work--lg{grid-column:span 7}
+  .work--md{grid-column:span 5}
+  .work--sm{grid-column:span 4}
+  .work--xl{grid-column:span 8}
+  .work--xs{grid-column:span 4}
+  .work__media{aspect-ratio:4/3}
+  .work--xl .work__media{aspect-ratio:16/10}
+  .work--lg .work__media{aspect-ratio:5/4}
+  .work--md .work__media{aspect-ratio:3/4}
+  .work--sm .work__media{aspect-ratio:1/1}
+  .work--xs .work__media{aspect-ratio:4/3}
+  @media (max-width:900px){
+    .works__grid{row-gap:60px}
+    .work--lg,.work--md,.work--sm,.work--xl,.work--xs{grid-column:1/-1}
+    .work__media{aspect-ratio:4/3}
+  }
+
+  /* ============================================================
+     TRACK WIDGET
+     ============================================================ */
+  .track{background:var(--paper);padding:0 0 140px}
+  .track__grid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);
+    border-top:1px solid var(--g-100);padding-top:60px;align-items:start;
+  }
+  .track__intro{grid-column:1/span 5}
+  .track__intro h3{
+    font-size:clamp(28px,2.8vw,44px);line-height:1.1;letter-spacing:-0.02em;font-weight:500;
+  }
+  .track__intro h3 em{color:var(--green-2);font-style:italic;font-weight:300}
+  .track__intro p{margin-top:24px;font-size:15px;line-height:1.7;color:var(--g-400);max-width:48ch}
+  .track__panel{grid-column:6/span 7;border:1px solid var(--g-100);background:var(--paper-2);padding:36px}
+  .track__form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch}
+  .track__form label{
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--g-400);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .track__form input{
+    border:0;border-bottom:1px solid var(--g-200);background:transparent;
+    padding:14px 2px;font-family:var(--mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink);outline:none;cursor:text;
+    transition:border-color .3s var(--ease);
+  }
+  .track__form input::placeholder{color:var(--g-300)}
+  .track__form input:focus{border-color:var(--green-2)}
+  .track__btn{
+    align-self:end;background:var(--green-1);color:#fff;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    padding:16px 28px;cursor:none;
+    transition:background .35s var(--ease),transform .35s var(--ease);
+  }
+  .track__btn:hover{background:var(--green-2)}
+  .track__hint{margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--g-300);line-height:1.7}
+  .track__hint strong{color:var(--green-2);font-weight:500}
+  .track__result{margin-top:16px;font-size:14px;line-height:1.6;color:var(--g-400);min-height:24px}
+  @media (max-width:900px){
+    .track{padding-bottom:80px}
+    .track__intro,.track__panel{grid-column:1/-1}
+    .track__panel{padding:24px}
+    .track__form{grid-template-columns:1fr}
+    .track__btn{justify-self:start;cursor:pointer}
+  }
+
+  /* ============================================================
+     RECOGNITION (Coverage band)
+     ============================================================ */
+  .recognition{background:var(--ink);color:var(--paper);padding:140px 0 100px}
+  .recognition .section-head{border-top-color:rgba(255,255,255,.12)}
+  .recognition .section-head .idx{color:rgba(255,255,255,.5)}
+  .recognition .section-head .lbl{color:rgba(255,255,255,.6)}
+  .recognition .section-head h2{color:var(--paper)}
+  .recognition .section-head h2 em{color:var(--green-1)}
+  .awards{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:0;
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .award{
+    grid-column:span 3;padding:36px 24px 36px 0;border-right:1px solid rgba(255,255,255,.08);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .award:last-child{border-right:0;padding-right:0}
+  .award .yr{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.5)}
+  .award .nm{font-size:18px;font-weight:500;letter-spacing:-0.01em;line-height:1.2}
+  .award .proj{font-size:13px;color:rgba(255,255,255,.6);font-style:italic;font-weight:300}
+  .award .ribbon{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green-1);padding-top:10px;margin-top:auto;
+  }
+  .award .ribbon::before{content:"";width:14px;height:1px;background:var(--green-1)}
+  @media (max-width:900px){
+    .recognition{padding:80px 0 60px}
+    .award{grid-column:span 6;border-right:0;border-bottom:1px solid rgba(255,255,255,.08);padding:24px 0}
+  }
+  @media (max-width:600px){
+    .award{grid-column:1/-1}
+  }
+
+  /* ============================================================
+     TIMELINE / HOW IT WORKS
+     ============================================================ */
+  .method{padding:140px 0 0}
+  .method__grid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);
+    border-top:1px solid var(--g-100);padding-top:60px;
+  }
+  .method__intro{grid-column:1/span 5}
+  .method__intro h3{
+    font-size:clamp(28px,2.8vw,44px);line-height:1.1;letter-spacing:-0.02em;font-weight:500;
+  }
+  .method__intro h3 em{color:var(--green-2);font-style:italic;font-weight:300}
+  .method__intro p{margin-top:24px;font-size:15px;line-height:1.7;color:var(--g-400);max-width:48ch}
+  .method__steps{grid-column:6/span 7;display:flex;flex-direction:column;gap:0}
+  .step{
+    display:grid;grid-template-columns:60px 1fr 100px;gap:24px;align-items:start;
+    padding:28px 0;border-top:1px solid var(--g-100);
+  }
+  .step:last-child{border-bottom:1px solid var(--g-100)}
+  .step__n{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--green-2);font-weight:500}
+  .step__title{font-size:18px;font-weight:500;letter-spacing:-0.01em}
+  .step__desc{font-size:14px;color:var(--g-400);line-height:1.6;margin-top:6px;max-width:54ch}
+  .step__year{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--g-300);text-align:right;align-self:start;padding-top:4px}
+  @media (max-width:900px){
+    .method{padding:80px 0 0}
+    .method__intro,.method__steps{grid-column:1/-1}
+    .method__steps{margin-top:40px}
+    .step{grid-template-columns:48px 1fr;gap:18px}
+    .step__year{grid-column:1/-1;text-align:left;padding-top:0}
+  }
+
+  /* ============================================================
+     CONTACT
+     ============================================================ */
+  .contact{padding:160px 0 100px;background:var(--ink);color:var(--paper)}
+  .contact__grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gutter);align-items:end}
+  .contact__left{grid-column:1/span 8}
+  .contact__left .label{color:rgba(255,255,255,.5);margin-bottom:24px}
+  .contact__big{
+    font-size:clamp(48px,8vw,160px);line-height:0.92;letter-spacing:-0.035em;font-weight:500;
+  }
+  .contact__big a{display:inline-block;position:relative}
+  .contact__big a::after{
+    content:"";position:absolute;left:0;right:0;bottom:.06em;height:2px;background:var(--green-1);
+    transform:scaleX(.45);transform-origin:left;transition:transform .6s var(--ease);
+  }
+  .contact__big a:hover::after{transform:scaleX(1)}
+  .contact__right{grid-column:9/span 4;display:flex;flex-direction:column;gap:24px;font-size:14px;line-height:1.7}
+  .contact__right .row{display:flex;flex-direction:column;gap:4px}
+  .contact__right .row .label{color:rgba(255,255,255,.5);margin-bottom:6px}
+  .contact__right .row span{color:#fff}
+  @media (max-width:900px){
+    .contact{padding:80px 0 60px}
+    .contact__left,.contact__right{grid-column:1/-1}
+    .contact__right{margin-top:32px}
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  footer{
+    background:var(--ink);color:rgba(255,255,255,.7);
+    padding:36px 0;border-top:1px solid rgba(255,255,255,.08);
+  }
+  footer .ft-grid{
+    display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;align-items:center;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  footer .ft-grid .c{justify-self:end}
+  @media (max-width:900px){
+    footer .ft-grid{grid-template-columns:1fr 1fr;gap:14px;font-size:10px}
+    footer .ft-grid .c{justify-self:start}
+  }
+
+  /* ============================================================
+     SCROLL REVEAL
+     ============================================================ */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+  .reveal.is-in{opacity:1;transform:none}
+  .reveal-d1{transition-delay:.08s}
+  .reveal-d2{transition-delay:.18s}
+  .reveal-d3{transition-delay:.28s}
+  .reveal-d4{transition-delay:.38s}
+
+  /* ============================================================
+     LOADER (initial)
+     ============================================================ */
+  .loader{
+    position:fixed;inset:0;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;z-index:999;transition:opacity .8s var(--ease),visibility .8s var(--ease);
+  }
+  .loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+  .loader__inner{display:flex;flex-direction:column;align-items:center;gap:24px;width:min(420px,80vw)}
+  .loader__bar{height:1px;width:100%;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+  .loader__bar i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--paper);transition:width .3s var(--ease-soft)}
+  .loader__lbl{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);display:flex;justify-content:space-between;width:100%;
+  }
+  .loader__lbl .pct{color:#fff}
+
+  /* ============================================================
+     SCROLLBAR
+     ============================================================ */
+  ::-webkit-scrollbar{width:0;height:0}
+  html{scrollbar-width:none}
+
+  /* ============================================================
+     UTIL
+     ============================================================ */
+  .sr{position:absolute;left:-9999px;top:-9999px}
+  .row{display:flex}
+  .col{display:flex;flex-direction:column}
+
+</style>
+</head>
+<body>
+
+<!-- ============== Custom cursor ============== -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<!-- ============== Loader ============== -->
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <div class="loader__lbl"><span>Tara Delivery â€” Preparing your route</span><span class="pct" id="loaderPct">0%</span></div>
+  </div>
+</div>
+
+<!-- ============== Nav ============== -->
+<nav class="nav is-light" id="nav" aria-label="Primary">
+  <a href="#top" class="nav__logo">
+    <span class="mark"></span>
+    <span>TARA&nbsp;DELIVERY</span>
+  </a>
+  <ul class="nav__menu">
+    <li><a href="#works" data-href>Services</a></li>
+    <li><a href="#method" data-href>How it works</a></li>
+    <li><a href="#track" data-href>Track</a></li>
+    <li><a href="#contact" data-href>Contact</a></li>
+  </ul>
+  <div class="nav__meta">
+    <span class="dot"></span>
+    <span class="txt">Same-day Â· Nationwide</span>
+    <button class="nav__burger" aria-label="Menu"><span></span></button>
+  </div>
+</nav>
+
+<!-- ============== HERO CAROUSEL ============== -->
+<header class="hero" id="top">
+  <div class="hero__track" id="heroTrack">
+
+    <!-- Slide 1 -->
+    <article class="hero__slide is-active" data-zoom="1" data-title="Same-Day Delivery" data-loc="Citywide" data-yr="2026" data-cl="Same-day" data-num="01">
+      <div class="ph" style="background-image:url('https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?w=2400&amp;q=90&amp;auto=format&amp;fit=crop')"></div>
+      <div class="grain"></div>
+      <div class="hero__overlay">
+        <div class="hero__top">
+          <span class="label">Tara Delivery Â· Same-day / 01</span>
+          <div class="coord">Pickup in minutes<br>Citywide coverage</div>
+        </div>
+        <div class="hero__center">
+          <h1 class="hero__title">Same-Day Delivery <em>anywhere in the city</em></h1>
+        </div>
+        <div class="hero__bottom">
+          <div class="hero__meta">
+            <span>Service</span>
+            <span class="v">Same-day courier Â· door to door</span>
+            <span style="margin-top:10px">Coverage</span>
+            <span class="v">Nationwide Â· 2026</span>
+          </div>
+          <div class="hero__count" aria-hidden="true">
+            <span class="cur num" id="cur">01</span>
+            <span class="bar"><i id="bar"></i></span>
+            <span class="num" id="tot">04</span>
+          </div>
+          <div class="hero__nav">
+            <button class="hero__btn" data-dir="-1" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 6l-6 6 6 6"/></svg>
+            </button>
+            <button class="hero__btn" data-dir="1" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span class="hero__side">Reel 01 Â· <span>Same-day courier</span> Â· 2026</span>
+    </article>
+
+    <!-- Slide 2 -->
+    <article class="hero__slide" data-zoom="2" data-title="Tracked Parcels" data-loc="Live GPS" data-yr="2026" data-cl="Tracking" data-num="02">
+      <div class="ph" style="background-image:url('https://images.unsplash.com/photo-1604014237800-1c9102c219da?w=2400&amp;q=90&amp;auto=format&amp;fit=crop')"></div>
+      <div class="grain"></div>
+      <div class="hero__overlay">
+        <div class="hero__top">
+          <span class="label">Tara Delivery Â· Live tracking / 02</span>
+          <div class="coord">Live position<br>Minute by minute</div>
+        </div>
+        <div class="hero__center">
+          <h1 class="hero__title">Tracked Parcels <em>to the minute</em></h1>
+        </div>
+        <div class="hero__bottom">
+          <div class="hero__meta">
+            <span>Service</span>
+            <span class="v">Live map + timeline Â· TD codes</span>
+            <span style="margin-top:10px">Coverage</span>
+            <span class="v">Nationwide Â· 2026</span>
+          </div>
+          <div class="hero__count" aria-hidden="true">
+            <span class="cur num">02</span>
+            <span class="bar"></span>
+            <span class="num">04</span>
+          </div>
+          <div class="hero__nav">
+            <button class="hero__btn" data-dir="-1" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 6l-6 6 6 6"/></svg>
+            </button>
+            <button class="hero__btn" data-dir="1" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span class="hero__side">Reel 02 Â· <span>Live tracking</span> Â· 2026</span>
+    </article>
+
+    <!-- Slide 3 -->
+    <article class="hero__slide" data-zoom="3" data-title="Smart Scheduling" data-loc="On your time" data-yr="2026" data-cl="Scheduled" data-num="03">
+      <div class="ph" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=2400&amp;q=90&amp;auto=format&amp;fit=crop')"></div>
+      <div class="grain"></div>
+      <div class="hero__overlay">
+        <div class="hero__top">
+          <span class="label">Tara Delivery Â· Scheduled / 03</span>
+          <div class="coord">Pickup &amp; drop-off<br>On your time</div>
+        </div>
+        <div class="hero__center">
+          <h1 class="hero__title">Smart Scheduling <em>when you need it</em></h1>
+        </div>
+        <div class="hero__bottom">
+          <div class="hero__meta">
+            <span>Service</span>
+            <span class="v">Scheduled pickup &amp; delivery windows</span>
+            <span style="margin-top:10px">Coverage</span>
+            <span class="v">Nationwide Â· 2026</span>
+          </div>
+          <div class="hero__count" aria-hidden="true">
+            <span class="cur num">03</span>
+            <span class="bar"></span>
+            <span class="num">04</span>
+          </div>
+          <div class="hero__nav">
+            <button class="hero__btn" data-dir="-1" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 6l-6 6 6"/></svg>
+            </button>
+            <button class="hero__btn" data-dir="1" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span class="hero__side">Reel 03 Â· <span>Scheduled delivery</span> Â· 2026</span>
+    </article>
+
+    <!-- Slide 4 -->
+    <article class="hero__slide" data-zoom="1" data-title="Business and personal" data-loc="Nationwide" data-yr="2026" data-cl="Courier" data-num="04">
+      <div class="ph" style="background-image:url('https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=2400&amp;q=90&amp;auto=format&amp;fit=crop')"></div>
+      <div class="grain"></div>
+      <div class="hero__overlay">
+        <div class="hero__top">
+          <span class="label">Tara Delivery Â· Courier / 04</span>
+          <div class="coord">Business &amp; personal<br>Nationwide network</div>
+        </div>
+        <div class="hero__center">
+          <h1 class="hero__title">Business <em>&amp; personal</em> courier</h1>
+        </div>
+        <div class="hero__bottom">
+          <div class="hero__meta">
+            <span>Service</span>
+            <span class="v">Fleet courier Â· parcels of every size</span>
+            <span style="margin-top:10px">Coverage</span>
+            <span class="v">Nationwide Â· 2026</span>
+          </div>
+          <div class="hero__count" aria-hidden="true">
+            <span class="cur num">04</span>
+            <span class="bar"></span>
+            <span class="num">04</span>
+          </div>
+          <div class="hero__nav">
+            <button class="hero__btn" data-dir="-1" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 6l-6 6 6 6"/></svg>
+            </button>
+            <button class="hero__btn" data-dir="1" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span class="hero__side">Reel 04 Â· <span>Courier network</span> Â· 2026</span>
+    </article>
+  </div>
+
+  <!-- right side index -->
+  <div class="hero__right" id="dots">
+    <button data-i="0" class="is-active">01</button>
+    <button data-i="1">02</button>
+    <button data-i="2">03</button>
+    <button data-i="3">04</button>
+  </div>
+
+  <!-- scroll prompt -->
+  <div class="hero__scroll" aria-hidden="true">
+    <span>Scroll</span>
+    <span class="line"></span>
+  </div>
+</header>
+
+<!-- ============== Marquee ============== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__inner">
+    <span>
+      Same-day delivery&nbsp;&nbsp;<span class="dot"></span>&nbsp;&nbsp;
+      Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+      <span class="dot"></span>&nbsp;&nbsp;
+      Tara Delivery Â· Courier since day one
+      <span class="dot"></span>&nbsp;&nbsp;
+      Same-day delivery &nbsp;Â·&nbsp; Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+      <span class="dot"></span>&nbsp;&nbsp;
+      Tara Delivery Â· Courier since day one
+      <span class="dot"></span>&nbsp;&nbsp;
+      Same-day delivery &nbsp;Â·&nbsp; Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+    </span>
+    <span>
+      Same-day delivery&nbsp;&nbsp;<span class="dot"></span>&nbsp;&nbsp;
+      Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+      <span class="dot"></span>&nbsp;&nbsp;
+      Tara Delivery Â· Courier since day one
+      <span class="dot"></span>&nbsp;&nbsp;
+      Same-day delivery &nbsp;Â·&nbsp; Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+      <span class="dot"></span>&nbsp;&nbsp;
+      Tara Delivery Â· Courier since day one
+      <span class="dot"></span>&nbsp;&nbsp;
+      Same-day delivery &nbsp;Â·&nbsp; Tracked to the minute &nbsp;Â·&nbsp; Nationwide
+    </span>
+  </div>
+</div>
+
+<!-- ============== STATEMENT ============== -->
+<section class="statement" id="about">
+  <div class="wrap">
+    <div class="statement__grid">
+      <p class="statement__lead reveal">
+        Tara Delivery moves your parcel across the city
+        <em>today â€” tracked to the minute.</em> Book in seconds, we pick up
+        at your door, and you watch every step live until handover â€”
+        for business and personal senders, nationwide.
+      </p>
+      <aside class="statement__side reveal reveal-d2">
+        <div class="rule"></div>
+        <p>One tracking code does it all. Type it into the tracker below â€” e.g. TD-4A7F2B1C â€” and follow your parcel from pickup to doorstep on a live map with a minute-by-minute timeline. No account, no app, no waiting on hold.</p>
+        <div class="signoff">Tara Delivery Â· Courier network</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============== WHY TARA (PRINCIPLES) ============== -->
+<section class="principles" id="principles">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx label reveal">â€” 02 / Why Tara</div>
+      <div class="lbl label reveal reveal-d1">Four reasons senders choose Tara. They are not slogans â€” they are how every route is planned, priced and tracked.</div>
+      <div class="ttl"><h2 class="reveal reveal-d2">Why senders <em>choose Tara.</em></h2></div>
+    </div>
+    <div class="principles__list">
+      <div class="principle reveal">
+        <span class="marker"></span>
+        <span class="n">01 â€” Speed</span>
+        <h3>Same-day, as standard.</h3>
+        <p>Couriers dispatched in minutes across the city. Scheduled windows keep the rest of the country on time.</p>
+      </div>
+      <div class="principle reveal reveal-d1">
+        <span class="marker"></span>
+        <span class="n">02 â€” Transparency</span>
+        <h3>Tracked to the minute.</h3>
+        <p>Live map, chronological timeline and shareable TD codes. You always know where your parcel is.</p>
+      </div>
+      <div class="principle reveal reveal-d2">
+        <span class="marker"></span>
+        <span class="n">03 â€” Coverage</span>
+        <h3>City to nationwide.</h3>
+        <p>Door-to-door same-day in the city, scheduled lines nationwide â€” one booking flow for every distance.</p>
+      </div>
+      <div class="principle reveal reveal-d3">
+        <span class="marker"></span>
+        <span class="n">04 â€” Care</span>
+        <h3>Handled like our own.</h3>
+        <p>Named couriers, photo proof at handover and careful warehousing. Fragile means fragile here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SERVICES ============== -->
+<section class="works" id="works">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx label reveal">â€” 03 / Services</div>
+      <div class="lbl label reveal reveal-d1">Four services cover every parcel â€” from an urgent envelope to palletised stock. One tracker follows them all.</div>
+      <div class="ttl"><h2 class="reveal reveal-d2">Delivery <em>services,</em><br>door to door.</h2></div>
+    </div>
+
+    <div class="works__grid">
+
+      <a class="work work--xl reveal" href="#track" data-cursor="drag">
+        <div class="work__media">
+          <span class="badge">Most booked Â· Same-day</span>
+          <span class="num-tag">NÂ° 01 / 04</span>
+          <img loading="lazy" src="https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?w=1800&amp;q=85&amp;auto=format&amp;fit=crop" alt="Same-day courier parcel pickup at the door">
+        </div>
+        <div class="work__meta">
+          <div>
+            <div class="work__title">Same-day <em>courier</em></div>
+            <div class="work__sub">Urgent parcels picked up in minutes and delivered across the city today. Live tracking from door to door.</div>
+          </div>
+        </div>
+        <div class="work__specs">
+          <div><span>Speed</span><strong>Today</strong></div>
+          <div><span>Coverage</span><strong>Citywide</strong></div>
+          <div><span>Tracking</span><strong>Live</strong></div>
+        </div>
+      </a>
+
+      <a class="work work--xs reveal reveal-d1" href="#track" data-cursor="drag">
+        <div class="work__media">
+          <span class="badge">Scheduled</span>
+          <span class="num-tag">NÂ° 02 / 04</span>
+          <img loading="lazy" src="https://images.unsplash.com/photo-1503174971373-b1f69850bded?w=1400&amp;q=85&amp;auto=format&amp;fit=crop" alt="Scheduled delivery route parcels sorted for dispatch">
+        </div>
+        <div class="work__meta">
+          <div>
+            <div class="work__title">Scheduled <em>delivery</em></div>
+            <div class="work__sub">Book pickup and drop-off windows that suit you â€” for gifts, returns and planned sends.</div>
+          </div>
+        </div>
+        <div class="work__specs">
+          <div><span>Speed</span><strong>On time</strong></div>
+          <div><span>Coverage</span><strong>Nationwide</strong></div>
+          <div><span>Tracking</span><strong>Live</strong></div>
+        </div>
+      </a>
+
+      <a class="work work--lg reveal" href="#track" data-cursor="drag">
+        <div class="work__media">
+          <span class="badge">Storage</span>
+          <span class="num-tag">NÂ° 03 / 04</span>
+          <img loading="lazy" src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=1800&amp;q=85&amp;auto=format&amp;fit=crop" alt="Tara warehouse shelving with stored parcels">
+        </div>
+        <div class="work__meta">
+          <div>
+            <div class="work__title">Secure <em>warehousing</em></div>
+            <div class="work__sub">Short-term storage for stock and multi-drop consignments, with careful handling and dispatch on your schedule.</div>
+          </div>
+        </div>
+        <div class="work__specs">
+          <div><span>Speed</span><strong>On demand</strong></div>
+          <div><span>Coverage</span><strong>Hub</strong></div>
+          <div><span>Tracking</span><strong>Logged</strong></div>
+        </div>
+      </a>
+
+      <a class="work work--md reveal reveal-d1" href="#track" data-cursor="drag">
+        <div class="work__media">
+          <span class="badge">Business</span>
+          <span class="num-tag">NÂ° 04 / 04</span>
+          <img loading="lazy" src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?w=1400&amp;q=85&amp;auto=format&amp;fit=crop" alt="Fleet tracking courier van on delivery route">
+        </div>
+        <div class="work__meta">
+          <div>
+            <div class="work__title">Fleet <em>tracking</em></div>
+            <div class="work__sub">Business shippers follow every vehicle live â€” minute-by-minute positions, proof of delivery and one invoice.</div>
+          </div>
+        </div>
+        <div class="work__specs">
+          <div><span>Speed</span><strong>Live</strong></div>
+          <div><span>Coverage</span><strong>Nationwide</strong></div>
+          <div><span>Tracking</span><strong>Fleet map</strong></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============== TRACK WIDGET ============== -->
+<section class="track" id="track">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx label reveal">â€” 04 / Track</div>
+      <div class="lbl label reveal reveal-d1">Got a Tara code? Type it below to follow your parcel live. Static prototype demo â€” no real data yet.</div>
+      <div class="ttl"><h2 class="reveal reveal-d2">Track your <em>parcel.</em></h2></div>
+    </div>
+
+    <div class="track__grid">
+      <div class="track__intro reveal">
+        <h3>One code, <em>every minute.</em></h3>
+        <p>Enter the tracking code from your confirmation email â€” it looks like TD-4A7F2B1C. In the live product this opens your parcel's map and timeline.</p>
+      </div>
+      <div class="track__panel reveal reveal-d1">
+        <form class="track__form" id="trackForm">
+          <label>Tracking code
+            <input id="trackInput" type="text" name="code" placeholder="TD-4A7F2B1C" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="track__btn" type="submit" data-cursor="drag">Track</button>
+        </form>
+        <p class="track__hint">Demo code: <strong>TD-4A7F2B1C</strong> Â· Prototype only â€” the live tracker ships with the app.</p>
+        <p class="track__result" id="trackResult" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== COVERAGE (RECOGNITION BAND) ============== -->
+<section class="recognition" id="recognition">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx label reveal">â€” 05 / Coverage</div>
+      <div class="lbl label reveal reveal-d1">A courier network built for the minute-by-minute promise â€” city couriers, nationwide lines and a staffed hub.</div>
+      <div class="ttl"><h2 class="reveal reveal-d2">Nationwide <em>coverage.</em></h2></div>
+    </div>
+
+    <div class="awards">
+      <div class="award reveal">
+        <span class="yr">Reach</span>
+        <span class="nm">Same-day<br>citywide</span>
+        <span class="proj">Pickup in minutes, delivered today</span>
+        <span class="ribbon">Core network</span>
+      </div>
+      <div class="award reveal reveal-d1">
+        <span class="yr">Promise</span>
+        <span class="nm">Tracked<br>to the minute</span>
+        <span class="proj">Live map + timeline per parcel</span>
+        <span class="ribbon">Every parcel</span>
+      </div>
+      <div class="award reveal reveal-d2">
+        <span class="yr">Range</span>
+        <span class="nm">Scheduled<br>nationwide</span>
+        <span class="proj">Windows that suit sender &amp; recipient</span>
+        <span class="ribbon">All postcodes</span>
+      </div>
+      <div class="award reveal reveal-d3">
+        <span class="yr">Care</span>
+        <span class="nm">Business &amp;<br>personal</span>
+        <span class="proj">From one envelope to full fleet loads</span>
+        <span class="ribbon">One invoice</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== HOW IT WORKS (METHOD) ============== -->
+<section class="method" id="method">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx label reveal">â€” 06 / How it works</div>
+      <div class="lbl label reveal reveal-d1">Four steps from booking to doorstep. You only do the first â€” Tara handles the rest, live.</div>
+      <div class="ttl"><h2 class="reveal reveal-d2">Four <em>steps,</em><br>one delivery.</h2></div>
+    </div>
+
+    <div class="method__grid">
+      <div class="method__intro reveal">
+        <h3>A simple <em>cadence</em> from book to delivered.</h3>
+        <p>Book in under a minute with pickup and delivery addresses. A named courier collects your parcel, you follow it live on the map, and proof of delivery lands the moment it arrives.</p>
+      </div>
+      <div class="method__steps">
+        <div class="step reveal">
+          <span class="step__n">01</span>
+          <div>
+            <div class="step__title">Book</div>
+            <div class="step__desc">Tell us pickup, drop-off and parcel size. Get an instant price and your TD tracking code.</div>
+          </div>
+          <span class="step__year">Min 00</span>
+        </div>
+        <div class="step reveal reveal-d1">
+          <span class="step__n">02</span>
+          <div>
+            <div class="step__title">We pick up</div>
+            <div class="step__desc">A named Tara courier collects from your door â€” same-day in the city, scheduled nationwide.</div>
+          </div>
+          <span class="step__year">Min 30</span>
+        </div>
+        <div class="step reveal reveal-d2">
+          <span class="step__n">03</span>
+          <div>
+            <div class="step__title">Track live</div>
+            <div class="step__desc">Follow the parcel to the minute on a live map with a chronological timeline and status updates.</div>
+          </div>
+          <span class="step__year">Live</span>
+        </div>
+        <div class="step reveal reveal-d3">
+          <span class="step__n">04</span>
+          <div>
+            <div class="step__title">Delivered</div>
+            <div class="step__desc">Handover with proof of delivery. Shareable link and email confirmation close the loop.</div>
+          </div>
+          <span class="step__year">Done</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CONTACT ============== -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact__grid">
+      <div class="contact__left">
+        <div class="label">â€” 07 / Get in touch</div>
+        <div class="contact__big"><a href="mailto:hello@tara-delivery.com" data-cursor="drag">hello@<br>tara-delivery.com</a></div>
+      </div>
+      <div class="contact__right">
+        <div class="row">
+          <span class="label">Dispatch hub</span>
+          <span>Unit 7, Greenway Logistics Park<br>Open Mon â€” Sat</span>
+        </div>
+        <div class="row">
+          <span class="label">Coverage</span>
+          <span>Same-day citywide<br>Scheduled nationwide</span>
+        </div>
+        <div class="row">
+          <span class="label">Support</span>
+          <span>+00 000 000 000</span>
+        </div>
+        <div class="row">
+          <span class="label">Working hours</span>
+          <span>Mon â€” Sat Â· 08:00 â€” 20:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>Â© Tara Delivery</div>
+      <div class="c">Same-day Â· Tracked Â· Nationwide</div>
+      <div class="c">TD tracking codes</div>
+      <div class="c">Prototype v0.1</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============== SCRIPT ============== -->
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     0. LOADER
+     ========================================================= */
+  const loader = document.getElementById('loader');
+  const loaderBar = document.getElementById('loaderBar');
+  const loaderPct = document.getElementById('loaderPct');
+  let prog = 0;
+  const ldTick = () => {
+    prog = Math.min(100, prog + (Math.random()*8 + 4));
+    loaderBar.style.width = prog + '%';
+    loaderPct.textContent = Math.floor(prog) + '%';
+    if (prog < 100) requestAnimationFrame(() => setTimeout(ldTick, 90));
+  };
+  setTimeout(ldTick, 220);
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      prog = 100; loaderBar.style.width = '100%'; loaderPct.textContent = '100%';
+      setTimeout(() => loader.classList.add('is-done'), 380);
+    }, 600);
+  });
+  // Hard fallback
+  setTimeout(() => loader.classList.add('is-done'), 4200);
+
+  /* =========================================================
+     1. CUSTOM CURSOR
+     ========================================================= */
+  const cursor = document.getElementById('cursor');
+  if (window.matchMedia('(min-width: 901px)').matches) {
+    let cx = 0, cy = 0, tx = 0, ty = 0;
+    document.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; });
+    const tick = () => {
+      cx += (tx - cx) * .22; cy += (ty - cy) * .22;
+      cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+    document.querySelectorAll('a, button, [data-cursor]').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        if (el.dataset.cursor === 'drag') cursor.classList.add('is-drag');
+        else cursor.classList.add('is-hover');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.classList.remove('is-drag', 'is-hover');
+      });
+    });
+  } else { cursor.style.display = 'none'; }
+
+  /* =========================================================
+     2. HERO CAROUSEL
+     ========================================================= */
+  const track   = document.getElementById('track');
+  const slides  = [...track.children];
+  const dots    = [...document.querySelectorAll('#dots button')];
+  const btns    = [...document.querySelectorAll('.hero__btn')];
+  const curEl   = document.getElementById('cur');
+  const totEl   = document.getElementById('tot');
+  const barEl   = document.getElementById('bar');
+  const nav     = document.getElementById('nav');
+
+  let idx = 0;
+  let autoTimer = null;
+  const total = slides.length;
+  totEl.textContent = String(total).padStart(2,'0');
+
+  const go = (n, instant=false) => {
+    idx = (n + total) % total;
+    track.style.transition = instant ? 'none' : 'transform .9s cubic-bezier(.65,.05,.36,1)';
+    track.style.transform = `translateX(${-idx*100}%)`;
+    // toggle is-active on slides for Ken Burns restart
+    slides.forEach((s, i) => {
+      if (i === idx) {
+        if (!s.classList.contains('is-active')) {
+          // restart ken burns by removing and re-adding the class
+          s.classList.remove('is-active');
+          // force reflow
+          void s.offsetWidth;
+          s.classList.add('is-active');
+        }
+      } else {
+        s.classList.remove('is-active');
+      }
+    });
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+    [...track.querySelectorAll('.hero__count .cur')].forEach((el, i) => {
+      el.textContent = String(i+1).padStart(2,'0');
+    });
+    if (curEl) curEl.textContent = String(idx+1).padStart(2,'0');
+    // restart progress bar (animate every bar in the track)
+    track.querySelectorAll('.hero__count .bar i').forEach(b => {
+      b.style.transition = 'none'; b.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        b.style.transition = 'width 7s linear';
+        b.style.width = '100%';
+      }));
+    });
+    if (barEl) {
+      barEl.style.transition = 'none'; barEl.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        barEl.style.transition = 'width 7s linear';
+        barEl.style.width = '100%';
+      }));
+    }
+  };
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    go(idx + Number(b.dataset.dir));
+    restartAuto();
+  }));
+  dots.forEach(d => d.addEventListener('click', () => {
+    go(Number(d.dataset.i));
+    restartAuto();
+  }));
+
+  const startAuto = () => {
+    autoTimer = setInterval(() => go(idx + 1), 7500);
+  };
+  const restartAuto = () => {
+    clearInterval(autoTimer);
+    startAuto();
+  };
+  startAuto();
+  go(0, true);
+
+  // touch swipe
+  let sx = 0;
+  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+  track.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) { go(idx + (dx<0?1:-1)); restartAuto(); }
+  });
+
+  // pause auto on hover
+  document.querySelector('.hero').addEventListener('mouseenter', () => clearInterval(autoTimer));
+  document.querySelector('.hero').addEventListener('mouseleave', startAuto);
+
+  // keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { go(idx+1); restartAuto(); }
+    if (e.key === 'ArrowLeft')  { go(idx-1); restartAuto(); }
+  });
+
+  /* =========================================================
+     3. NAV STATE â€” light over hero, dark over content
+     ========================================================= */
+  const navStuck = () => nav.classList.toggle('is-stuck', window.scrollY > 80);
+  window.addEventListener('scroll', navStuck, {passive:true});
+  navStuck();
+
+  // hero theme detection (light over hero dark, dark over light sections)
+  const theme = () => {
+    const vh = window.innerHeight;
+    const y = window.scrollY;
+    const inHero = y < vh - 40;
+    nav.classList.toggle('is-light', inHero);
+    nav.classList.toggle('is-dark', !inHero);
+  };
+  window.addEventListener('scroll', theme, {passive:true});
+  theme();
+
+  /* =========================================================
+     4. SMOOTH SCROLL (custom lerp for in-page anchors)
+     ========================================================= */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id.length < 2) return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - 60;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  });
+
+  /* =========================================================
+     5. SCROLL REVEAL
+     ========================================================= */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* =========================================================
+     6. TRACK WIDGET (static prototype demo â€” no real data)
+     ========================================================= */
+  const trackForm = document.getElementById('trackForm');
+  const trackInput = document.getElementById('trackInput');
+  const trackResult = document.getElementById('trackResult');
+  if (trackForm) {
+    trackForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const code = (trackInput.value || '').trim().toUpperCase() || 'TD-4A7F2B1C';
+      trackResult.textContent = 'Demo: live tracking for ' + code + ' ships with the app â€” no real data in this prototype.';
+      window.alert('Tara Delivery (demo): tracking ' + code + ' â€” live map ships with the app.');
+    });
+  }
+
+})();
+</script>
+</body>
+</html>

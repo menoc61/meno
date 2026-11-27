@@ -1,0 +1,11 @@
+syntax = "proto3";
+package meno.v1;
+service Studio {
+ rpc GetBalance(Empty) returns (Balance);
+ rpc WatchBalance(Empty) returns (stream Balance);
+ rpc Reserve(ReserveRequest) returns (Reservation);
+}
+message Empty {}
+message Balance { int64 available=1; int64 reserved=2; int64 version=3; }
+message ReserveRequest { string model=1; int32 seconds=2; bool fast=3; string idempotency_key=4; }
+message Reservation { string id=1; int64 reserved=2; string status=3; }

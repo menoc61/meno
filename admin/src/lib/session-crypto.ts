@@ -1,0 +1,5 @@
+import {createCipheriv,createDecipheriv,randomBytes,createHash} from 'node:crypto';
+export function encryptionKey(value:string|undefined){if(!value||!/^[a-f0-9]{64}$/i.test(value))throw new Error('Session encryption is not configured');return Buffer.from(value,'hex')}
+export function sealSession(value:unknown,key:Buffer){const nonce=randomBytes(12);const cipher=createCipheriv('aes-256-gcm',key,nonce);const body=Buffer.concat([cipher.update(JSON.stringify(value),'utf8'),cipher.final()]);return Buffer.concat([nonce,cipher.getAuthTag(),body]).toString('base64url')}
+export function openSession<T>(value:string,key:Buffer):T{const bytes=Buffer.from(value,'base64url');if(bytes.length<29)throw new Error('Invalid session');const decipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));decipher.setAuthTag(bytes.subarray(12,28));return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString('utf8'))}
+export function sessionKey(id:string){if(!/^[\w-]{43}$/.test(id))throw new Error('Invalid session identifier');return 'meno:admin:session:'+createHash('sha256').update(id).digest('hex')}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE purchases SET status='paid' WHERE id=$1 AND status='pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8fb38c0c995735415b4991dfe12b19ad9bc2bbc14878036c87ccb6065d8e97cf"
+}

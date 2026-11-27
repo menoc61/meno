@@ -1,0 +1,4 @@
+import {useState} from 'react';
+import {ArrowUpRight,ShieldCheck} from 'lucide-react';
+import {desktop,command} from './realtime';
+export default function AdminLink({back}:{back:()=>void}){const[error,setError]=useState('');return <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center p-8"><ShieldCheck size={32}/><h1 className="mt-6">Meno Control</h1><p className="mt-4 text-sm leading-7 text-slate-400">Administration is available in the separate Next.js application. Sign in there with your administrator account.</p><button className="button start full" onClick={async()=>{if(desktop){try{await command('open_admin')}catch{setError('Configure the admin console address before opening it.')}}else window.location.assign(import.meta.env.VITE_MENO_ADMIN_URL||'http://localhost:3001')}}>Open Meno Control<ArrowUpRight size={16}/></button><button className="auth-toggle" onClick={back}>Back to studio</button>{error&&<p role="alert">{error}</p>}</main>}

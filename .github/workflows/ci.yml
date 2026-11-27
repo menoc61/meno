@@ -1,0 +1,68 @@
+name: Validate Meno
+on: [push, pull_request]
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: meno_dev_only, POSTGRES_DB: meno }
+        ports: [54329:5432]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: [56379:6379]
+    env:
+      REDIS_URL: redis://127.0.0.1:56379
+      SQLX_OFFLINE: true
+      DATABASE_URL: postgres://postgres:meno_dev_only@127.0.0.1:54329/meno
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: cargo test --workspace --locked
+      - run: cargo fmt --all -- --check
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm ci && npm run build && npm test
+        working-directory: admin
+      - run: cargo build --locked -p meno-backend --bin meno-backend
+      - run: npm run test:integration
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: playwright
+          MENO_TEST_DB_CONTAINER: ${{ job.services.postgres.id }}
+          MENO_TEST_DB_NAME: meno
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: test-results
+  desktop:
+    strategy:
+      matrix: { os: [ubuntu-24.04, windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf libssl-dev libdbus-1-dev libv4l-dev libayatana-appindicator3-dev
+      - run: npm ci && npm run build
+      - run: cargo check --manifest-path tauri-app/Cargo.toml
+  next-admin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+        working-directory: admin
+      - run: npm run build
+        working-directory: admin
+      - run: npm run test
+        working-directory: admin

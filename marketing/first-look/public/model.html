@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MenoSwap — Your look, in real time</title>
+  <meta name="description" content="See the MenoSwap concept: use a reference portrait and your live camera performance to explore expressive AI video transformation. Join the early access list.">
+  <link rel="icon" href="/meno-app-icon-light.svg">
+  
+  <style>
+    :root {
+      --u: min(calc(100vw / 1440), calc(100svh / 760));
+      --bg: #fafafa;
+      --ink: #1f2022;
+      --muted: #a4a4a4;
+      --number: #b2b2b2;
+      --blue: #61a6f6;
+      --white: #fff;
+      --line: #d9d9d9;
+      --hud: #d8fdff;
+      --hud-glow: #5fd3ff;
+      --glow-core: #d9ffff;
+      --cursor-fill: rgba(140,140,140,.6);
+      --cursor-edge: rgba(255,255,255,.7);
+      --font: "Instrument Sans", system-ui, sans-serif;
+      --stretch-text: 91%;
+      --stretch-display: 90%;
+      --display-size: calc(72 * var(--u));
+      --display-leading: .9;
+      --text-size: calc(18 * var(--u));
+      --text-leading: calc(21 * var(--u));
+      --nav-size: calc(16 * var(--u));
+      --nav-leading: calc(19 * var(--u));
+      --title-size: calc(24 * var(--u));
+      --title-leading: calc(29 * var(--u));
+      --small-size: calc(14 * var(--u));
+      --edge: calc(40 * var(--u));
+      --header-h: calc(80 * var(--u));
+      --radius-pill: 99px;
+      --radius-callout: calc(40 * var(--u));
+      --radius-image: calc(20 * var(--u));
+      --radius-card: calc(28 * var(--u));
+      --lens-h: calc(480 * var(--u));
+      --lens-step: calc(170 * var(--u));
+      --ease-out: cubic-bezier(.22,1,.36,1);
+      --hover-duration: 200ms;
+      --card-duration: 300ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-stretch: var(--stretch-text);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none }
+    img, svg { display: block }
+    [data-reveal] { opacity: 0 }
+    .label, .callout-text, .body, .primary, .outline, .scroll,
+    .lead, .card-number, .card-text, .store {
+      font-size: var(--text-size);
+      line-height: var(--text-leading);
+    }
+
+    .header {
+      position: fixed; z-index: 10; inset: 0 0 auto;
+      height: var(--header-h);
+      padding: 0 var(--edge);
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo svg { width: calc(108.867 * var(--u)); height: calc(20.0006 * var(--u)) }
+    .links { display: flex; gap: calc(32 * var(--u)) }
+    .link {
+      font-size: var(--nav-size); line-height: var(--nav-leading);
+      white-space: nowrap;
+      transition: opacity var(--hover-duration) var(--ease-out);
+    }
+    .link:hover { opacity: .6 }
+    .menu-button { display: none }
+    .store, .more, .primary, .outline {
+      display: inline-flex; align-items: center;
+      border-radius: var(--radius-pill); white-space: nowrap;
+      transition: transform var(--hover-duration) var(--ease-out);
+    }
+    .store, .primary, .more { background: var(--blue); color: var(--white) }
+    .store { height: calc(45 * var(--u)); padding: 0 calc(20 * var(--u)) }
+    .store:hover, .more:hover, .primary:hover, .outline:hover { transform: scale(1.03) }
+
+    .scene { height: 400svh }
+    .pin { position: sticky; top: 0; height: 100svh; overflow: hidden }
+    .stage, .portrait, .wash { position: absolute; inset: 0; pointer-events: none }
+    .portrait { width: 100%; height: 100%; opacity: 0 }
+    .unit { position: absolute; width: calc(100 * var(--u)); height: 0; visibility: hidden }
+    .wash { background: var(--bg); opacity: 0 }
+    .track { position: absolute; left: 0; right: 0; top: 0 }
+    .hero, .features { position: relative; height: 100svh }
+
+    .hud-frame {
+      position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+      width: calc(640 * var(--u)); height: calc(640 * var(--u));
+      pointer-events: none; mix-blend-mode: screen;
+    }
+    .hud { width: 100%; height: 100%; overflow: visible; opacity: 0 }
+    .strokes {
+      fill: none; stroke: var(--hud); stroke-width: 2.5;
+      stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+    }
+    .hud-circle { stroke: var(--white); stroke-width: 1.5 }
+    .scan { stroke: var(--white); stroke-width: 1; stroke-opacity: .25; opacity: 0 }
+    .mesh { fill: none; stroke: var(--white); stroke-width: .75; stroke-opacity: .7; opacity: 0 }
+    .node { fill: var(--white); stroke: none }
+
+    .lens {
+      --spread: 0;
+      position: absolute; left: 50%; top: 50%;
+      width: 0; height: 0; opacity: 0; pointer-events: none;
+    }
+    .layer {
+      position: absolute; top: 0; left: 0;
+      translate: calc(-50% + var(--i) * var(--lens-step) * var(--spread)) -50%;
+    }
+    .lens-art { height: var(--lens-h); width: auto; max-width: none }
+    .glow {
+      position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+      width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 50%;
+      background: var(--glow-core);
+      box-shadow: 0 0 calc(6 * var(--u)) calc(2 * var(--u)) var(--blue),
+        0 0 calc(34 * var(--u)) calc(10 * var(--u)) rgba(97,166,246,.35);
+      opacity: 0; transition: opacity var(--card-duration) var(--ease-out);
+    }
+    .glow[data-on="true"] { opacity: 1 }
+
+    .top {
+      position: absolute; left: var(--edge); top: calc(144 * var(--u));
+      display: flex; flex-direction: column; gap: calc(16 * var(--u));
+    }
+    .label, .muted { color: var(--muted) }
+    .display {
+      font-size: var(--display-size); line-height: var(--display-leading);
+      font-weight: 400; font-stretch: var(--stretch-display); white-space: nowrap;
+    }
+    .line { display: block; white-space: nowrap }
+    .char { display: inline-block; white-space: pre }
+    .accent { color: var(--blue) }
+    .callout {
+      position: absolute; right: var(--edge); top: calc(144 * var(--u));
+      display: flex; align-items: center; gap: calc(12 * var(--u));
+    }
+    .callout-card {
+      width: calc(280 * var(--u)); height: calc(226 * var(--u)); padding: calc(20 * var(--u));
+      background: var(--white); border-radius: var(--radius-callout);
+      display: flex; flex-direction: column; justify-content: center; gap: calc(20 * var(--u));
+    }
+    .callout-top { display: flex; align-items: flex-end; gap: calc(4 * var(--u)) }
+    .callout-text { flex: 1; display: flex; flex-direction: column; gap: calc(4 * var(--u)) }
+    .more {
+      gap: calc(8 * var(--u)); height: calc(48 * var(--u));
+      padding: 0 calc(16 * var(--u)); font-size: var(--small-size); line-height: 1;
+    }
+    .more-arrow { width: calc(10.8536 * var(--u)); height: calc(10.8536 * var(--u)) }
+    .callout-image {
+      width: 100%; height: calc(118 * var(--u));
+      border-radius: var(--radius-image); object-fit: cover;
+    }
+    .pager { display: flex; flex-direction: column; gap: calc(4 * var(--u)) }
+    .dot {
+      width: calc(8 * var(--u)); height: calc(8 * var(--u));
+      border-radius: calc(4 * var(--u)); background: var(--line);
+    }
+    .dot.active { height: calc(16 * var(--u)); background: var(--blue) }
+    .bottom {
+      position: absolute; left: var(--edge); bottom: var(--edge); width: calc(431 * var(--u));
+      display: flex; flex-direction: column; gap: calc(28 * var(--u));
+    }
+    .buttons, .scroll { display: flex; align-items: center; gap: calc(12 * var(--u)) }
+    .primary, .outline { height: calc(53 * var(--u)) }
+    .primary { padding: 0 calc(20 * var(--u)) }
+    .outline { padding: 0 calc(24 * var(--u)); box-shadow: inset 0 0 0 1px var(--muted) }
+    .scroll { position: absolute; right: var(--edge); bottom: var(--edge); white-space: nowrap }
+    .scroll-circle {
+      width: calc(40 * var(--u)); height: calc(40 * var(--u)); display: grid; place-items: center;
+      border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-family: system-ui;
+    }
+
+    .heading { position: absolute; left: var(--edge); top: calc(144 * var(--u)) }
+    .lead { position: absolute; right: calc(41 * var(--u)); top: calc(144 * var(--u)); width: calc(324 * var(--u)) }
+    .cards {
+      position: absolute; left: var(--edge); right: calc(41 * var(--u)); bottom: calc(50 * var(--u));
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .card {
+      flex: 0 0 calc(325 * var(--u)); padding: calc(28 * var(--u));
+      border-radius: var(--radius-card); background: var(--white); outline: none;
+      transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: background-color var(--card-duration) var(--ease-out), color var(--card-duration) var(--ease-out), transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+    }
+    .card[data-active="true"] { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px); box-shadow: 0 18px 48px rgba(31,65,106,.16) }
+    .card-head { display: flex; align-items: center; justify-content: space-between; white-space: nowrap }
+    .card-title {
+      color: var(--blue); font-size: var(--title-size); line-height: var(--title-leading); font-weight: 500;
+    }
+    .card-number { color: var(--number) }
+    .card-title, .card-number { transition: color var(--card-duration) var(--ease-out) }
+    .card-text { margin-top: calc(20 * var(--u)) }
+    .arrow-row {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows var(--card-duration) var(--ease-out);
+    }
+    .arrow-inner { min-height: 0; overflow: hidden; display: flex; justify-content: flex-end }
+    .arrow { width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin-top: calc(20 * var(--u)) }
+    .card[data-active="true"] { background: var(--blue); color: var(--white) }
+    .card[data-active="true"] .card-title, .card[data-active="true"] .card-number { color: var(--white) }
+    .card[data-active="true"] .arrow-row { grid-template-rows: 1fr }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
+    }
+
+    .cursor {
+      position: fixed; z-index: 20; left: 0; top: 0;
+      width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%;
+      background: var(--cursor-fill); box-shadow: inset 0 0 0 1px var(--cursor-edge);
+      pointer-events: none; opacity: 0; transition: opacity var(--hover-duration) linear;
+    }
+    .cursor[data-visible="true"] { opacity: 1 }
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, [tabindex] { cursor: none }
+    }
+    @media (hover: none), (pointer: coarse) { .cursor { display: none } }
+
+    .stand-in { display: none }
+    [data-no-eye] .callout-image.stand-in,
+    [data-no-lens1] [data-layer="1"] .stand-in,
+    [data-no-lens2] [data-layer="2"] .stand-in,
+    [data-no-lens3] [data-layer="3"] .stand-in,
+    [data-no-lens4] [data-layer="4"] .stand-in { display: block }
+    .callout-image.stand-in {
+      background:
+        radial-gradient(circle calc(4 * var(--u)) at 39.5% 45%, rgba(255,255,255,.95) 65%, transparent),
+        radial-gradient(circle calc(34 * var(--u)) at 42.7% 54.7%, #12161c 21%, #4f6994 25%, #94acd2 52%, #6a84b1 80%, #34425f 94%, transparent),
+        radial-gradient(ellipse calc(66 * var(--u)) calc(38 * var(--u)) at 48% 63%, #eeebee 90%, transparent),
+        radial-gradient(ellipse calc(78 * var(--u)) calc(46 * var(--u)) at 49% 58%, #4a332f 78%, transparent),
+        linear-gradient(170deg,#8f6255,#d3aa9d 40%,#e0bfb4 75%,#d2a89b);
+    }
+    .lens-art.stand-in { position: relative; aspect-ratio: var(--w) / 1100 }
+    .lens-art.stand-in::before { content: ""; position: absolute; inset: 3.5%; border-radius: 50% }
+    [data-layer="1"] .stand-in::before {
+      background: radial-gradient(circle,rgba(148,156,172,.5) 0 1px,transparent 1.5px) 0 0 / calc(7 * var(--u)) calc(7 * var(--u)), rgba(236,239,244,.55);
+      box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(186,193,206,.9), inset calc(8 * var(--u)) 0 calc(18 * var(--u)) rgba(255,255,255,.9);
+    }
+    [data-layer="2"] .stand-in::before {
+      background: linear-gradient(160deg,rgba(222,235,249,.85),rgba(184,210,240,.75));
+      box-shadow: inset 0 0 0 calc(3 * var(--u)) rgba(138,173,220,.95), inset calc(-10 * var(--u)) 0 calc(24 * var(--u)) rgba(255,255,255,.6);
+    }
+    [data-layer="3"] .stand-in::before {
+      background: radial-gradient(ellipse at 35% 30%,rgba(255,255,255,.9),rgba(230,236,243,.5) 60%,rgba(212,221,233,.6));
+      box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(196,207,222,.95), inset 0 0 calc(30 * var(--u)) rgba(188,201,220,.5);
+    }
+    [data-layer="4"] .stand-in::before {
+      background: radial-gradient(ellipse at 45% 50%,rgba(255,255,255,.8) 60%,rgba(234,236,240,.85));
+      box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(206,209,214,1), 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.05);
+    }
+
+    @media (max-width: 1023px) {
+      :root {
+        --u: min(calc(100vw / 415),calc(100svh / 760));
+        --edge: calc(20 * var(--u)); --header-h: calc(64 * var(--u));
+        --radius-card: calc(24 * var(--u)); --display-size: calc(40 * var(--u));
+        --text-size: calc(16 * var(--u)); --text-leading: calc(19 * var(--u));
+        --title-size: calc(20 * var(--u)); --title-leading: calc(24 * var(--u));
+        --lens-h: calc(280 * var(--u)); --lens-step: calc(78 * var(--u));
+      }
+      .links { display: none }
+      .menu-button {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 40px; padding: 0 14px; border: 1px solid var(--line);
+        border-radius: var(--radius-pill); background: var(--white); color: var(--ink);
+        font: 600 14px/1 var(--font); cursor: pointer;
+      }
+      .header.menu-open { align-items: flex-start; height: auto; min-height: var(--header-h); padding-top: calc(12 * var(--u)); padding-bottom: calc(12 * var(--u)); flex-wrap: wrap; }
+      .header.menu-open .links { display: flex; order: 3; width: 100%; flex-direction: column; gap: 0; padding-top: 10px; }
+      .header.menu-open .link { padding: 12px 2px; border-top: 1px solid var(--line); }
+      .callout, .scroll { display: none }
+      .store { height: calc(40 * var(--u)); padding: 0 calc(16 * var(--u)); font-size: var(--nav-size); line-height: var(--nav-leading) }
+      .hud-frame { width: calc(640 * 150 / 210 * var(--u)); height: calc(640 * 150 / 210 * var(--u)) }
+      .top { top: calc(96 * var(--u)); right: var(--edge) }
+      .label { font-size: var(--small-size); line-height: calc(17 * var(--u)) }
+      .bottom { right: var(--edge); bottom: calc(24 * var(--u)); width: auto; gap: calc(20 * var(--u)) }
+      .primary, .outline { height: calc(47 * var(--u)) }
+      .primary { padding: 0 calc(18 * var(--u)) }
+      .outline { padding: 0 calc(22 * var(--u)) }
+      .heading { top: calc(96 * var(--u)) }
+      .lead { left: var(--edge); right: var(--edge); top: calc(196 * var(--u)); width: auto }
+      .cards {
+        left: 0; right: 0; bottom: calc(24 * var(--u)); justify-content: flex-start; gap: calc(12 * var(--u));
+        padding: 0 var(--edge); overflow-x: auto; scroll-snap-type: x mandatory;
+        scroll-padding: 0 var(--edge); scrollbar-width: none;
+      }
+      .cards::-webkit-scrollbar { display: none }
+      .card { flex-basis: calc(280 * var(--u)); padding: calc(24 * var(--u)); scroll-snap-align: start }
+      .card-text { margin-top: calc(16 * var(--u)) }
+    }
+    .scene { position: relative }
+    #model { scroll-margin-top: calc(88 * var(--u)) }
+    .logo { display: flex; align-items: center; gap: calc(7 * var(--u)); font-size: calc(20 * var(--u)); font-weight: 650 }
+    .logo img { width: calc(175 * var(--u)); height: auto; max-width: 175px }
+    a:focus-visible { outline: 2px solid #194a83; outline-offset: 3px }
+  </style>
+<link rel="stylesheet" href="/privacy.css"><script defer src="/privacy.js"></script></head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-sm" viewBox="0 0 10.8536 10.8536"><path d="M0.353553 10.5L10.3536 0.5M0.353553 0.5H10.3536V10.5" fill="none" stroke="currentColor"/></symbol>
+    <symbol id="i-arrow-lg" viewBox="0 0 20.8536 20.8536"><path d="M20.3536 20.5V0.5H0.353553M20.3536 0.5L0.353553 20.5" fill="none" stroke="currentColor"/></symbol>
+  </svg>
+
+  <header class="header" data-reveal="header">
+    <a href="/" class="logo" aria-label="Meno Corp home"><img src="/menocorp-header-light.svg" alt="Meno Corp"></a>
+    <nav class="links" id="site-navigation" aria-label="Main navigation">
+      <a class="link" href="/">MenoSwap</a><a class="link" href="#model">How it works</a>
+      <a class="link" href="/mission">Our mission</a><a class="link" href="/contact">Contact</a>
+    </nav>
+    <a href="/#join" class="store">Join the waitlist</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-navigation">Menu</button>
+  </header>
+
+  <main class="scene" data-scene="scene">
+    <div class="pin">
+      <div class="stage">
+        <canvas class="portrait" data-scene="portrait" aria-hidden="true"></canvas>
+        <div class="unit" aria-hidden="true"></div>
+        <div class="wash" data-scene="wash"></div>
+        <div class="hud-frame" aria-hidden="true">
+          <svg class="hud" viewBox="-320 -320 640 640" data-scene="hud">
+            <defs>
+              <filter id="hud-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feFlood style="flood-color:var(--hud-glow)" result="color"/>
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="tight"/>
+                <feComposite in="color" in2="tight" operator="in" result="tightGlow"/>
+                <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="wide"/>
+                <feComposite in="color" in2="wide" operator="in" result="wideGlow"/>
+                <feMerge><feMergeNode in="wideGlow"/><feMergeNode in="tightGlow"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <clipPath id="hud-iris"><circle r="205"/></clipPath>
+            </defs>
+            <g class="scan" clip-path="url(#hud-iris)" data-scene="hud-scan"></g>
+            <g class="mesh" data-scene="hud-mesh"></g>
+            <g class="strokes" filter="url(#hud-glow)"><g data-scene="hud-ring"></g></g>
+          </svg>
+        </div>
+        <div class="lens" data-scene="lens" aria-hidden="true">
+          <div class="layer" data-layer="1" style="--i:-1.5;--w:631"><div class="lens-art stand-in"></div><span class="glow" data-on="false"></span></div>
+          <div class="layer" data-layer="2" style="--i:-0.5;--w:587"><div class="lens-art stand-in"></div><span class="glow" data-on="false"></span></div>
+          <div class="layer" data-layer="3" style="--i:0.5;--w:581"><div class="lens-art stand-in"></div><span class="glow" data-on="false"></span></div>
+          <div class="layer" data-layer="4" style="--i:1.5;--w:569"><div class="lens-art stand-in"></div><span class="glow" data-on="false"></span></div>
+        </div>
+      </div>
+
+      <div class="track" data-scene="track">
+        <section class="hero">
+          <div class="top">
+            <p class="label" data-reveal="label">MenoSwap · Live character transformation</p>
+            <h1 class="display" aria-label="Your look. In real time." data-reveal="headline">
+              <span class="line" data-line aria-hidden="true">Your look.</span>
+              <span class="line accent" data-line aria-hidden="true">In real time.</span>
+            </h1>
+          </div>
+          <div class="callout" data-reveal="callout">
+            <div class="callout-card">
+              <div class="callout-top">
+                <p class="callout-text"><span>A closer look</span><span class="muted">Designed for expression</span></p>
+                <a href="#model" class="more">See how<svg class="more-arrow" viewBox="0 0 10.8536 10.8536" aria-hidden="true"><use href="#i-arrow-sm"/></svg></a>
+              </div>
+              <div class="callout-image stand-in" role="img" aria-label="Close-up of a blue eye"></div>
+            </div>
+            <div class="pager" aria-hidden="true"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div class="bottom">
+            <p class="body" data-reveal="body">Choose a reference look, bring your own expressions and movement, and see a new character take shape in your live video. MenoSwap is being built to make that transformation feel responsive and personal.</p>
+            <div class="buttons" data-reveal="buttons"><a href="/#join" class="primary">Get early access</a><a href="/#film" class="outline">Watch the concept film</a></div>
+          </div>
+          <div class="scroll" data-reveal="scroll">Scroll down<span class="scroll-circle" aria-hidden="true">↓</span></div>
+        </section>
+
+        <section class="features" id="model">
+          <h2 class="display heading"><span class="line">A face in motion.</span><span class="line accent">Made to feel yours.</span></h2>
+          <p class="lead">We’re shaping MenoSwap around the details that help an AI character follow your live performance. This visual is an illustrative concept, not a live demo.</p>
+          <div class="cards">
+            <article class="card" tabindex="0" data-active="false">
+              <div class="card-head"><h3 class="card-title">Likeness</h3><span class="card-number">01</span></div>
+              <p class="card-text">Start with a reference look you own or have permission to use. It guides the character’s visual identity.</p>
+              <div class="arrow-row" aria-hidden="true"><div class="arrow-inner"><svg class="arrow" viewBox="0 0 20.8536 20.8536"><use href="#i-arrow-lg"/></svg></div></div>
+            </article>
+            <article class="card" tabindex="0" data-active="false">
+              <div class="card-head"><h3 class="card-title">Head motion</h3><span class="card-number">02</span></div>
+              <p class="card-text">Your camera performance gives the character its timing, head turns and sense of presence.</p>
+              <div class="arrow-row" aria-hidden="true"><div class="arrow-inner"><svg class="arrow" viewBox="0 0 20.8536 20.8536"><use href="#i-arrow-lg"/></svg></div></div>
+            </article>
+            <article class="card" tabindex="0" data-active="false">
+              <div class="card-head"><h3 class="card-title">Expression</h3><span class="card-number">03</span></div>
+              <p class="card-text">The aim is to carry the little things too: a blink, a glance or the start of a smile.</p>
+              <div class="arrow-row" aria-hidden="true"><div class="arrow-inner"><svg class="arrow" viewBox="0 0 20.8536 20.8536"><use href="#i-arrow-lg"/></svg></div></div>
+            </article>
+            <article class="card" tabindex="0" data-active="false">
+              <div class="card-head"><h3 class="card-title">Light &amp; detail</h3><span class="card-number">04</span></div>
+              <p class="card-text">Consistent lighting and fine detail help the transformed look feel connected to your scene.</p>
+              <div class="arrow-row" aria-hidden="true"><div class="arrow-inner"><svg class="arrow" viewBox="0 0 20.8536 20.8536"><use href="#i-arrow-lg"/></svg></div></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+    <span id="layers" aria-hidden="true"></span>
+  </main>
+  <div class="cursor" data-visible="false" aria-hidden="true"></div>
+
+  <script src="/vendor-gsap.js"></script>
+  <script src="/vendor-scroll-trigger.js"></script>
+  <script>
+    const PHOTOS = {
+      portrait: "https://assets.uberdesigner.ai/lucent/portrait.webp",
+      eye: "https://assets.uberdesigner.ai/lucent/eye-card.webp",
+      lens1: "https://assets.uberdesigner.ai/lucent/lens-1.webp",
+      lens2: "https://assets.uberdesigner.ai/lucent/lens-2.webp",
+      lens3: "https://assets.uberdesigner.ai/lucent/lens-3.webp",
+      lens4: "https://assets.uberdesigner.ai/lucent/lens-4.webp"
+    };
+    const FONTS = ['400 1em "Instrument Sans"', '500 1em "Instrument Sans"'];
+    const LOAD_TIMEOUT = 8000;
+    const INTRO = { portrait:0, header:.1, label:.1, body:.35, line1:.35, line2:.47, buttons:.55, scroll:.6, callout:.95 };
+    const RISE = { opacity:1, y:0, filter:"blur(0px)", duration:.5, ease:"power2.out", clearProps:"filter,transform" };
+    const CHARS_IN = { opacity:0, yPercent:35, filter:"blur(12px)", duration:.4, ease:"power2.out", stagger:.02, clearProps:"filter,transform" };
+    const SCENE = { zoom:0, hud:.65, mesh:.95, track:1, wash:1.4, lens:1.5, spread:2.2, end:3 };
+    const IMAGE_W = 4096, IMAGE_H = 2286;
+    const IRIS = { x:2248, y:907, r:36 };
+    const IRIS_ON_SCREEN = { desktop:210, mobile:150 };
+    const EXTRA_ZOOM = .3, COVER_Y = .25, MAX_DPR = 2;
+    const RING_R = 265, ARCS = [[121,257],[270,338],[27,60]];
+    const SCAN_R = 205, SCAN_STEP = 8;
+    const MESH_RINGS = [150,190], MESH_FROM = 105, MESH_SPOKES = 24;
+    const FOLLOW = .3;
+
+    const $ = selector => document.querySelector(selector);
+    const $$ = selector => [...document.querySelectorAll(selector)];
+    const part = name => $("[data-scene='" + name + "']");
+    const reveal = name => $("[data-reveal='" + name + "']");
+    const scene = part("scene"), canvas = part("portrait"), unitProbe = $(".unit");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = matchMedia("(max-width: 1023px)");
+    const view = { zoom:0, extra:0 };
+    const animated = Boolean(window.gsap && window.ScrollTrigger);
+    if (animated) gsap.registerPlugin(ScrollTrigger);
+
+    const menuButton = $(".menu-button");
+    menuButton.addEventListener("click", () => {
+      const open = menuButton.getAttribute("aria-expanded") !== "true";
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.textContent = open ? "Close" : "Menu";
+      $(".header").classList.toggle("menu-open", open);
+    });
+    $$("#site-navigation a").forEach(link => link.addEventListener("click", () => {
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.textContent = "Menu";
+      $(".header").classList.remove("menu-open");
+    }));
+
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest('a[href="#"]')) event.preventDefault();
+    });
+
+    $$("[data-line]").forEach(line => {
+      const chars = [...line.textContent].map(letter => {
+        const span = document.createElement("span");
+        span.className = "char";
+        span.dataset.char = "";
+        span.textContent = letter;
+        return span;
+      });
+      line.replaceChildren(...chars);
+    });
+
+    const xy = (deg,r) => [r*Math.cos(deg*Math.PI/180),r*Math.sin(deg*Math.PI/180)];
+    const pt = (deg,r) => xy(deg,r).map(value => value.toFixed(2)).join(" ");
+    const arc = ([from,to]) => `M ${pt(from,RING_R)} A ${RING_R} ${RING_R} 0 ${to-from>180?1:0} 1 ${pt(to,RING_R)}`;
+    const circle = (r,from) => `M ${pt(from,r)} A ${r} ${r} 0 1 1 ${pt(from+180,r)} A ${r} ${r} 0 1 1 ${pt(from,r)}`;
+    const stroke = (d,cls="") => `<path d="${d}" class="${cls}" pathLength="1" data-draw=""/>`;
+
+    let scanLines = "";
+    for (let y=-SCAN_R+SCAN_STEP/2; y<SCAN_R; y+=SCAN_STEP) {
+      scanLines += `<line x1="${-SCAN_R}" x2="${SCAN_R}" y1="${y}" y2="${y}"/>`;
+    }
+    part("hud-scan").innerHTML = scanLines;
+    const spokes = Array.from({length:MESH_SPOKES}, (_,i) => i*360/MESH_SPOKES);
+    const outer = MESH_RINGS[MESH_RINGS.length-1];
+    part("hud-mesh").innerHTML = MESH_RINGS.map(r => `<circle r="${r}"/>`).join("")
+      + spokes.map(deg => {
+        const [x1,y1] = xy(deg,MESH_FROM), [x2,y2] = xy(deg,outer);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      }).join("")
+      + spokes.flatMap(deg => MESH_RINGS.map(r => {
+        const [cx,cy] = xy(deg,r);
+        return `<circle cx="${cx}" cy="${cy}" r="1.6" class="node"/>`;
+      })).join("");
+
+    const ring = part("hud-ring");
+    ring.innerHTML = ARCS.map(a => stroke(arc(a))).join("");
+    ring.insertAdjacentHTML("afterend",stroke("M 0 0 H -300")+stroke("M 0 0 H 305")
+      +stroke(circle(80,-90),"hud-circle")+stroke(circle(105,90),"hud-circle"));
+
+    const loaded = {};
+    function place(key,img) {
+      loaded[key] = img;
+      scene.removeAttribute("data-no-"+key);
+      if (key === "eye") {
+        img.className = "callout-image";
+        img.alt = "Close-up of a blue eye";
+        $(".callout-image.stand-in").before(img);
+      } else if (key !== "portrait") {
+        img.className = "lens-art";
+        $(`[data-layer="${key.slice(4)}"]`).prepend(img);
+      }
+    }
+    function standIn(key) {
+      if (!loaded[key]) scene.setAttribute("data-no-"+key,"");
+    }
+    function loadPhoto(key) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.alt = "";
+        const timer = setTimeout(() => { standIn(key); resolve(); }, LOAD_TIMEOUT);
+        img.onload = async () => {
+          if (img.decode) await img.decode().catch(() => {});
+          clearTimeout(timer);
+          place(key,img);
+          resolve();
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          console.warn(`Could not load ${PHOTOS[key]} — showing a stand-in instead.`);
+          standIn(key);
+          resolve();
+        };
+        img.src = PHOTOS[key];
+      });
+    }
+    const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+    Promise.all([
+      loadPhoto("portrait"),loadPhoto("eye"),
+      ...FONTS.map(font => Promise.race([document.fonts.load(font).catch(()=>{}),wait(LOAD_TIMEOUT)]))
+    ]).then(start);
+    ["lens1","lens2","lens3","lens4"].forEach(loadPhoto);
+
+    function drawStandIn(c) {
+      function blob(x,y,rx,ry,stops) {
+        c.save();
+        c.translate(x,y);
+        c.scale(1,ry/rx);
+        const grad = c.createRadialGradient(0,0,0,0,0,rx);
+        stops.forEach(([at,color]) => grad.addColorStop(at,color));
+        c.fillStyle = grad;
+        c.beginPath(); c.arc(0,0,rx,0,2*Math.PI); c.fill();
+        c.restore();
+      }
+      function shape(points,fill) {
+        c.beginPath();
+        points.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+        c.closePath(); c.fillStyle=fill; c.fill();
+      }
+      const bg = c.createLinearGradient(0,0,0,IMAGE_H);
+      bg.addColorStop(0,"#fbfbfc"); bg.addColorStop(1,"#efeff1");
+      c.fillStyle=bg; c.fillRect(0,0,IMAGE_W,IMAGE_H);
+      blob(2050,820,640,760,[[0,"#c6bcb9"],[.8,"#d3cac7"],[1,"rgba(222,216,214,0)"]]);
+      const neck = c.createLinearGradient(0,1350,0,1750);
+      neck.addColorStop(0,"#9d796d"); neck.addColorStop(1,"#c29f92");
+      shape([[1860,1300],[2250,1300],[2290,2286],[1820,2286]],neck);
+      shape([[880,2286],[960,1830],[1480,1620],[1800,1560],[1950,2286]],"#f5f4f7");
+      shape([[2160,2286],[2310,1560],[2630,1620],[3150,1830],[3230,2286]],"#f5f4f7");
+      blob(2056,980,410,540,[[0,"#ddc6bf"],[.6,"#d3b4aa"],[.92,"#c39f93"],[1,"#bb9588"]]);
+      for (const cheek of [1800,2312]) {
+        blob(cheek,1160,200,160,[[0,"rgba(186,126,112,.18)"],[1,"rgba(186,126,112,0)"]]);
+      }
+      blob(2056,1110,70,46,[[0,"rgba(160,110,96,.35)"],[1,"rgba(160,110,96,0)"]]);
+      c.lineCap="round";
+      for (const [x,y] of [[1864,911],[IRIS.x,IRIS.y]]) {
+        c.beginPath(); c.moveTo(x-125,y-86); c.quadraticCurveTo(x,y-160,x+125,y-94);
+        c.strokeStyle="#a6857a"; c.lineWidth=18; c.stroke();
+        function lid() {
+          c.beginPath(); c.moveTo(x-100,y+6); c.quadraticCurveTo(x,y-62,x+100,y);
+          c.quadraticCurveTo(x,y+56,x-100,y+6);
+        }
+        lid(); c.fillStyle="#ece5e3"; c.fill();
+        c.save(); lid(); c.clip();
+        blob(x,y,IRIS.r,IRIS.r,[[0,"#0f1116"],[.27,"#151a23"],[.31,"#3d4f72"],[.55,"#6982ad"],[.85,"#4b618b"],[1,"#2c3345"]]);
+        blob(x-9,y-13,6,6,[[0,"rgba(255,255,255,.95)"],[1,"rgba(255,255,255,0)"]]);
+        c.restore();
+        c.beginPath(); c.moveTo(x-100,y+6); c.quadraticCurveTo(x,y-62,x+100,y);
+        c.strokeStyle="#3a2926"; c.lineWidth=5; c.stroke();
+      }
+      c.beginPath(); c.moveTo(1920,1295); c.quadraticCurveTo(1990,1238,2058,1262);
+      c.quadraticCurveTo(2126,1238,2196,1295); c.quadraticCurveTo(2058,1385,1920,1295);
+      const lips=c.createLinearGradient(0,1240,0,1340);
+      lips.addColorStop(0,"#a5675f"); lips.addColorStop(1,"#cd958c");
+      c.fillStyle=lips; c.fill();
+    }
+
+    const ctx = canvas.getContext("2d");
+    let W=0, H=0, unit=1, drawn="";
+    new ResizeObserver(() => {
+      const rect=canvas.getBoundingClientRect();
+      const dpr=Math.min(devicePixelRatio||1,MAX_DPR);
+      W=rect.width; H=rect.height;
+      unit=unitProbe.getBoundingClientRect().width/100 || W/1440;
+      canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+      drawn="";
+    }).observe(canvas);
+
+    function frame() {
+      requestAnimationFrame(frame);
+      const photo=loaded.portrait;
+      const key=[view.zoom,view.extra,W,H,!!photo].join("|");
+      if (drawn===key || !W || !H) return;
+      drawn=key;
+      const s0=Math.max(W/IMAGE_W,H/IMAGE_H);
+      const q0x=(W-IMAGE_W*s0)/2+IRIS.x*s0;
+      const q0y=(H-IMAGE_H*s0)*COVER_Y+IRIS.y*s0;
+      const s1=(mobile.matches?IRIS_ON_SCREEN.mobile:IRIS_ON_SCREEN.desktop)*unit/IRIS.r;
+      const s=s0*Math.pow(s1/s0,view.zoom);
+      const w=s1===s0?view.zoom:(s-s0)/(s1-s0);
+      const qx=q0x+(W/2-q0x)*w, qy=q0y+(H/2-q0y)*w;
+      const scale=s*(1+EXTRA_ZOOM*view.extra);
+      const sx=IRIS.x-qx/scale, sy=IRIS.y-qy/scale;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if (photo) {
+        ctx.drawImage(photo,sx,sy,W/scale,H/scale,0,0,canvas.width,canvas.height);
+      } else {
+        const kx=canvas.width/W*scale, ky=canvas.height/H*scale;
+        ctx.setTransform(kx,0,0,ky,-sx*kx,-sy*ky);
+        drawStandIn(ctx);
+      }
+    }
+    requestAnimationFrame(frame);
+
+    function start() {
+      const lens=part("lens");
+      if (!animated) {
+        // Keep the scene readable and reversible in previews that also block script CDNs.
+        [canvas,...$$("[data-reveal]")].forEach(el => el.style.opacity="1");
+        const ramp=(time,at,duration)=>Math.min(1,Math.max(0,(time-at)/duration));
+        function sync() {
+          const sceneHeight=scene.offsetHeight-$(".pin").offsetHeight;
+          const t=3*Math.max(0,Math.min(1,-scene.getBoundingClientRect().top/Math.max(1,sceneHeight)));
+          view.zoom=reduced?0:ramp(t,0,1);
+          view.extra=reduced?0:ramp(t,1.4,.35);
+          const hudIn=ramp(t,.65,.4);
+          part("hud").style.opacity=reduced?0:hudIn*(1-ramp(t,1.4,.3));
+          $$("[data-draw]").forEach(path=>path.style.strokeDashoffset=1-hudIn);
+          ring.setAttribute("transform",`rotate(${-20+45*ramp(t,.65,1.05)})`);
+          part("hud-scan").style.opacity=ramp(t,.75,.3);
+          part("hud-mesh").style.opacity=ramp(t,.95,.25);
+          part("track").style.transform=`translateY(${-50*ramp(t,1,.7)}%)`;
+          part("wash").style.opacity=ramp(t,1.4,.35);
+          lens.style.opacity=ramp(t,1.5,.4);
+          lens.style.setProperty("--spread",reduced?1:ramp(t,2.2,.6));
+        }
+        addEventListener("scroll",sync,{passive:true});
+        addEventListener("resize",sync);
+        sync();
+        return;
+      }
+
+      if (reduced) {
+        gsap.to([canvas,...$$("[data-reveal]")],{opacity:1,duration:.4,ease:"power1.out"});
+      } else {
+        const intro=gsap.timeline();
+        intro.fromTo(canvas,{opacity:0,filter:"blur(40px)"},
+          {opacity:1,filter:"blur(0px)",duration:.6,ease:"power2.out",clearProps:"filter"},INTRO.portrait);
+        for (const [name,y,blur,duration] of [
+          ["header",24,8,.45],["label",20,8,.45],["body",30,8,.5],
+          ["buttons",20,8,.5],["scroll",20,8,.5],["callout",16,10,.4]
+        ]) {
+          intro.fromTo(reveal(name),{y,filter:`blur(${blur}px)`},{...RISE,duration},INTRO[name]);
+        }
+        intro.set(reveal("headline"),{opacity:1},INTRO.line1);
+        $$("[data-line]").forEach((line,i)=>{
+          intro.from(line.querySelectorAll("[data-char]"),CHARS_IN,i===0?INTRO.line1:INTRO.line2);
+        });
+      }
+
+      const tl=gsap.timeline({
+        defaults:{ease:"none"},
+        scrollTrigger:{trigger:scene,start:"top top",end:"bottom bottom",scrub:1}
+      });
+      if (!reduced) {
+        tl.to(view,{zoom:1,duration:1,ease:"power1.inOut"},SCENE.zoom)
+          .fromTo(part("hud"),{opacity:0,scale:.9},{opacity:1,scale:1,duration:.4,ease:"power2.out"},SCENE.hud)
+          .fromTo($$("[data-draw]"),{strokeDashoffset:1},{strokeDashoffset:0,duration:.4,ease:"power2.out"},SCENE.hud)
+          .fromTo(ring,{rotation:-20,svgOrigin:"0 0"},{rotation:25,svgOrigin:"0 0",duration:1.05},SCENE.hud)
+          .fromTo(part("hud-scan"),{opacity:0},{opacity:1,duration:.3},SCENE.hud+.1)
+          .fromTo(part("hud-mesh"),{opacity:0,scale:.92,svgOrigin:"0 0"},
+            {opacity:1,scale:1,svgOrigin:"0 0",duration:.25,ease:"power2.out"},SCENE.mesh)
+          .to(view,{extra:1,duration:.35,ease:"power1.in"},SCENE.wash)
+          .to(part("hud"),{opacity:0,scale:1.3,duration:.3,ease:"power1.in"},SCENE.wash);
+
+        const blur={px:16};
+        function setBlur() {
+          lens.style.filter=blur.px>.05 && blur.px<15.95 ? `blur(${blur.px}px)` : "";
+        }
+        tl.fromTo(lens,{opacity:0,scale:1.6},{opacity:1,scale:1,duration:.4,ease:"power2.out"},SCENE.lens)
+          .fromTo(blur,{px:16},{px:0,duration:.4,ease:"power2.out",onUpdate:setBlur},SCENE.lens)
+          .fromTo(lens,{"--spread":0},{"--spread":1,duration:.6,ease:"power2.inOut"},SCENE.spread);
+      } else {
+        gsap.set(lens,{"--spread":1});
+        tl.to(lens,{opacity:1,duration:.4,ease:"power1.inOut"},SCENE.lens);
+      }
+      tl.to(part("track"),{yPercent:-50,duration:.7,ease:"power1.inOut"},SCENE.track)
+        .to(part("wash"),{opacity:1,duration:.35,ease:"power1.inOut"},SCENE.wash)
+        .set({},{},SCENE.end);
+      ScrollTrigger.refresh();
+    }
+
+    const cards=$$(".card"), glows=$$(".glow");
+    function setActive(index) {
+      cards.forEach((card,i)=>card.dataset.active=String(i===index));
+      glows.forEach((glow,i)=>glow.dataset.on=String(i===index));
+    }
+    cards.forEach((card,i)=>{
+      card.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")setActive(i)});
+      card.addEventListener("pointermove",event=>{
+        if (reduced || event.pointerType !== "mouse") return;
+        const rect=card.getBoundingClientRect();
+        const nx=(event.clientX-rect.left)/rect.width-.5;
+        const ny=(event.clientY-rect.top)/rect.height-.5;
+        card.style.setProperty("--tilt-x",`${-ny*4}deg`);
+        card.style.setProperty("--tilt-y",`${nx*4}deg`);
+      });
+      card.addEventListener("pointerleave",event=>{if(event.pointerType==="mouse")setActive(null)});
+      card.addEventListener("pointerleave",()=>{
+        card.style.setProperty("--tilt-x","0deg");
+        card.style.setProperty("--tilt-y","0deg");
+      });
+      card.addEventListener("focus",()=>setActive(i));
+      card.addEventListener("blur",()=>setActive(null));
+      card.addEventListener("click",()=>{card.focus({preventScroll:true});setActive(i)});
+    });
+
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      const cursor=$(".cursor");
+      let x=innerWidth/2, y=innerHeight/2, targetX=x, targetY=y, previous=performance.now();
+      addEventListener("pointermove",event=>{
+        targetX=event.clientX; targetY=event.clientY; cursor.dataset.visible="true";
+      },{passive:true});
+      document.addEventListener("mouseout",event=>{
+        if(!event.relatedTarget)cursor.dataset.visible="false";
+      });
+      function follow(now) {
+        const k=1-Math.pow(1-FOLLOW,(now-previous)/16.67);
+        previous=now;
+        x+=(targetX-x)*k; y+=(targetY-y)*k;
+        cursor.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        requestAnimationFrame(follow);
+      }
+      requestAnimationFrame(follow);
+    }
+  </script>
+  <script defer src="/model-transition.js"></script>
+<div class="site-privacy-links"><a href="/privacy">Privacy &amp; cookies</a><button type="button" data-cookie-settings>Cookie settings</button></div></body>
+</html>

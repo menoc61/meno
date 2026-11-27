@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO entitlements(user_id,active,seats) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET active=EXCLUDED.active,seats=EXCLUDED.seats,version=entitlements.version+1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90413daada5000a803d769324c19c7cf784386cef10764f9848bcafa5419340c"
+}

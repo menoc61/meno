@@ -1,0 +1,53 @@
+Build "Meno" by MenoCorp: an all-Rust, maximum-performance system consisting of (1) a cross-platform desktop app and (2) a backend API, with no non-Rust runtime anywhere in the critical path. The app applies [Lucy API capability] to a webcam feed in real time and outputs to a virtual camera usable in any video call app.
+
+## Backend (Rust, not Laravel)
+- Framework: axum (preferred for its tower middleware ecosystem and async performance) or actix-web
+- Database: PostgreSQL via sqlx, compile-time verified queries, connection pooling (deadpool or sqlx's built-in pool)
+- Cache/session store: Redis via the fred crate for balance lookups and rate limiting (sub-ms reads)
+- Background/async jobs: tokio tasks for lightweight work; apalis for durable job queuing if jobs must survive a restart
+- Auth: JWT via jsonwebtoken, refresh tokens in Redis, argon2 for password hashing
+- Payments: Stripe via direct reqwest calls to their REST API, webhook signature verification done manually with hmac/sha2 crates
+- Credit ledger: atomic balance updates via Postgres row-level locking (SELECT ... FOR UPDATE) inside a transaction; no ORM — hand-written SQL via sqlx for full control over query plans
+- Expose a versioned REST API (/api/v1) and consider gRPC (via tonic) for the desktop app's internal calls instead of REST, since gRPC + protobuf is faster to (de)serialize than JSON for the high-frequency balance/session calls
+- Target: sub-5ms p99 latency for balance-check and job-reservation endpoints under load; load test with k6 or oha and report numbers
+
+## Desktop app (Rust, Tauri or pure-native)
+- Tauri 2.x shell with a React/TypeScript webview UI, OR a fully native UI via egui/iced if minimizing footprint and startup time matters more than UI flexibility — decide and justify the choice before building
+- Core pipeline crate: nokhwa for camera capture, custom zero-copy frame buffer pipeline, tokio for async orchestration
+- Communicates with the backend over gRPC (tonic) for low-latency balance/session calls, falling back to REST only where gRPC adds no benefit (e.g. one-off purchase redirects to Stripe Checkout)
+- Virtual camera: per-OS backend behind a shared VirtualCameraSink trait (CoreMediaIO DAL on macOS, v4l2loopback on Linux, a signed virtual cam driver on Windows)
+- Local SQLite (rusqlite, SQLCipher-encrypted) for offline job history cache
+- API token stored in OS keychain via the keyring crate
+
+## Performance requirements
+- End-to-end capture → Lucy API → virtual camera output latency target: [X]ms — state the real-world number you need and build the frame-drop/backpressure strategy around it
+- Zero-copy or minimal-copy frame handling across every stage
+- No blocking calls on the async runtime; profile with tokio-console during development
+- Cold start under [X] seconds; lazy-initialize anything not needed for the first frame
+- Backend: connection pool sized and load-tested, not left at defaults; benchmark with realistic concurrent session counts
+
+## Security requirements
+- TLS everywhere, certificate pinning for Lucy API and MenoCorp backend
+- API token and JWT refresh tokens never touch disk unencrypted
+- Stripe webhook signatures verified before any balance mutation
+- Idempotency keys on purchase and job-creation endpoints, enforced at the DB level with a unique constraint
+- Rate limiting per API key/user at the backend (tower middleware or Redis-backed sliding window)
+- Signed, verified auto-updates (Tauri updater with a signing key)
+
+## Credit/billing logic
+- Same reservation → consume/refund flow as before, but implemented in Rust against Postgres: reserve on job start, finalize or refund on completion/failure, all inside a single transaction per state change
+- Desktop app shows live balance via a push channel (gRPC streaming or a lightweight websocket) rather than polling, to keep the UI instant without wasting requests
+
+## Deliverables
+1. Rust workspace with clear crate boundaries: backend/, desktop-core/, desktop-ui/ (or app/), virtual-cam-{windows,macos,linux}/, shared/ (types shared between backend and desktop via protobuf or serde)
+2. Database migrations (sqlx migrate) and seed data for pricing rules
+3. Load test results for the backend's hot-path endpoints
+4. Signed installers per OS for the desktop app
+5. Integration tests for the credit ledger (concurrent reservation edge cases included) and the capture→output pipeline with a mocked Lucy endpoint
+6. README with build steps and a short rationale for each major performance decision made
+
+## Working style
+- Justify the Tauri-vs-pure-native UI decision before writing UI code.
+- Justify axum vs actix-web in one paragraph before scaffolding the backend.
+- Flag any point where "fastest possible" trades off against delivery time or maintainability, so I can decide which wins.
+- Confirm whether Lucy's API is realtime-streaming or request/response before designing the pipeline — this is still the deciding factor for how "real-time" the virtual camera can actually be.

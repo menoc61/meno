@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE purchases SET checkout_id=$2 WHERE id=$1 AND (checkout_id IS NULL OR checkout_id=$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7b3ea1238e38d6db4a81d33a3ca185c395cf3a00163ec7cd8f63cd35d99ca369"
+}

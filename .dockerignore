@@ -1,0 +1,12 @@
+target
+node_modules
+.git
+work
+playwright-report
+test-results
+*.zip
+
+.local
+**/.next
+**/.env*
+!**/.env.example

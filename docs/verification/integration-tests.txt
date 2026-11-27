@@ -1,0 +1,40 @@
+
+> meno@0.1.0 test:integration
+> node scripts/test-integration.mjs
+
+Meno API listening on 127.0.0.1:4318
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:3001
+- Network:       http://127.0.0.1:3001
+✓ Ready in 0ms
+✓ Running next.config took 1.0ms
+  ➜  Local:   http://127.0.0.1:1420/
+
+Running 22 tests using 1 worker
+
+(node:4802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/control-next.spec.ts:31:1 › anonymous and ordinary users cannot access admin services; CSRF is rejected (2.4s)
+  ✓   2 tests/control-next.spec.ts:41:1 › Next admin secures sessions and persists keys, prices, prompts, credits, licences and suspensions (7.4s)
+  ✓   3 tests/control-next.spec.ts:116:1 › mobile admin navigation is usable without horizontal overflow (2.9s)
+  ✓   4 tests/landing.spec.ts:3:1 › reference-inspired landing carousel, comparison and motion controls (3.0s)
+  ✓   5 tests/landing.spec.ts:4:1 › mobile menu and reduced-motion content remain usable (1.3s)
+  ✓   6 tests/landing.spec.ts:6:1 › motion preference updates without reloading the landing page (842ms)
+  ✓   7 tests/landing.spec.ts:15:1 › the illustrated deck switches depth with keyboard controls and respects reduced motion (767ms)
+  ✓   8 tests/payments.spec.ts:7:1 › signed test webhook credits an account once and checkout stays disabled without Stripe credentials (532ms)
+  ✓   9 tests/payments.spec.ts:68:1 › checkout return routes show the appropriate result (978ms)
+  ✓  10 tests/payments.spec.ts:80:1 › credit picker preserves the retry key and opens checkout after a transient failure (2.1s)
+  ✓  11 tests/studio.spec.ts:4:1 › studio camera, effects and settings (2.4s)
+  ✓  12 tests/studio.spec.ts:21:1 › small screen has no horizontal overflow (918ms)
+  ✓  13 tests/studio.spec.ts:23:1 › new user onboarding explains credits and offers free preview (1.3s)
+  ✓  14 tests/studio.spec.ts:25:1 › reference portrait, consent, capabilities and credit flow (1.9s)
+  ✓  15 tests/studio.spec.ts:27:1 › admin entry is protected and landing interactions work (3.0s)
+  ✓  16 tests/studio.spec.ts:29:1 › cancelled startup cannot attach a late camera stream (1.2s)
+  ✓  17 tests/studio.spec.ts:58:1 › studio dialog keeps focus inside and returns it to the opener (927ms)
+  ✓  18 tests/studio.spec.ts:74:1 › straightening applies a local crop, resets consent, and supports hold to remove (2.9s)
+  ✓  19 tests/studio.spec.ts:102:1 › look label tracks selection and an example prompt can be revealed (854ms)
+  ✓  20 tests/studio.spec.ts:112:1 › studio command palette searches by keyword and appearance follows the saved preference (2.5s)
+  ✓  21 tests/studio.spec.ts:135:1 › the apply control reports real local preview feedback and can dismiss it (1.4s)
+  ✓  22 tests/studio.spec.ts:146:1 › effect cards use a lightweight pointer spotlight and accessible selected state (1.1s)
+
+  22 passed (43.8s)

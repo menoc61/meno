@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO activations(user_id,device_id,device_name) VALUES($1,$2,$3) ON CONFLICT(user_id,device_id) DO UPDATE SET device_name=EXCLUDED.device_name",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d472b59c79061929db6455a4e732872219a5f145dde8a1ef6efdee92e3bfdcd"
+}

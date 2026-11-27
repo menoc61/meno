@@ -1,0 +1,14 @@
+[package]
+name = "meno-core"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+bytes.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+serde.workspace = true
+nokhwa = { version = "0.10", features = ["input-native"], optional = true }
+[features]
+camera = ["dep:nokhwa"]

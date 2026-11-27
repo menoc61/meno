@@ -1,0 +1,13 @@
+{
+  "build_profile": "release",
+  "concurrency": 16,
+  "deployment": "loopback HTTP, same-wallet contention, fresh idempotency keys",
+  "p50_ms": 13.095219,
+  "p95_ms": 51.686245,
+  "p99_ms": 55.013246,
+  "requests": 100,
+  "requests_per_second": 916.2736700175436,
+  "statuses": {
+    "200": 100
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ledger_entries(user_id,reservation_id,event,available_delta,reserved_delta) VALUES($1,$2,'reserve',$3,$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "114909887f6cad8ac7427d76706238c897e02ee14548b8b6eaa06e87c1dd7a4e"
+}

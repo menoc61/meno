@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT standard_credits_per_second,fast_multiplier FROM pricing WHERE model=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "standard_credits_per_second",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "fast_multiplier",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c32e287789b4792f3e3690ba3466161ec3efafea45e429fba21207c59fed7edf"
+}

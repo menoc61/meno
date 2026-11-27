@@ -1,0 +1,92 @@
+# Validation · 20 November 2026
+
+## Latest verification · 20 November 2026
+
+- `npm run build` passes for the current source revision after expanding the source-footage reel and adding Kokonut usage documentation. Vite emits non-fatal Zod annotation warnings and a 536 KB minified lazy LiveKit chunk (140.68 KB gzip).
+- `npx playwright test tests/landing.spec.ts tests/studio.spec.ts` passes **18/18** on the current source revision, including the six-video reel, user-initiated playback, mobile layout, reduced motion, live-label updates, photo straightening, hold-to-remove, prompt reveal and async studio feedback.
+- Added three short Pexels clips (MART PRODUCTION, SHVETS Production and Antoni Shkraba Production) to the landing reel. All six source samples are silent, encoded for the site, user-started, labeled as stock footage and listed with their Pexels source/license pages in `THIRD_PARTY_NOTICES.md`. The new video-card tilt is CSS-only, keyboard focus aware and disabled for reduced motion.
+- `docs/KOKONUT-COMPONENTS.md` records examples for the requested Kokonut controls and their real Meno usage. The components are already present; checkout remains a hosted test-checkout handoff and never marks payment successful in the UI.
+- The installed Decart SDK 0.2.14 accepts both `models.realtime("lucy-2.6")` and `models.video("lucy-2.6")`; the documented client-token and server-side queue examples match its package API. This was a local SDK/API inspection only; no provider session or billable job was submitted.
+- For this finance continuation, `SQLX_OFFLINE=true cargo check -p meno-backend --locked --offline` passes, all migrations 0001–0008 apply to a temporary PostgreSQL database, the root Vite production build passes, and the Next.js admin production build/typecheck and 2 admin unit tests pass. A focused direct API smoke run passed manual payment/refund/inbox behavior, concurrent idempotency, duplicate references, audit linkage, wallet/finance totals, and activity/inbox persistence after sign-out. The equivalent Playwright/Next BFF scenario passes discovery and strict TypeScript checking but has not run in a browser against the full stack. This verification predates the export code; since that change, the SQL has executed against the local PostgreSQL schema, admin typechecking passes, and CSV escaping has two passing unit tests. The updated Rust handler and authenticated browser path remain unverified because Cargo is unavailable.
+- In the latest continuation, the root production build passes, admin typecheck passes and admin tests pass **4/4**. The admin finance export query, new customer statement query and overdue-payment scan were executed or smoke-tested against the local PostgreSQL schema; the scan creates one alert per admin and repeated scans do not duplicate it. The updated `control-next.spec.ts` typechecks and is discovered by Playwright, but the browser scenarios were not run. Cargo is unavailable in this environment, so the new Rust handlers and scheduled scanner remain uncompiled/unrun here. Email verification/password reset are not implemented; a transactional email sender and token lifecycle must be added before treating account recovery as launch-ready.
+- The uploaded `live-swap-1476.mp4` remains excluded until commercial display rights, likeness releases and embedded-audio rights are confirmed. The Pexels clips in the reel have source and license references in `THIRD_PARTY_NOTICES.md`.
+- The current continuation adds manual payment/refund records, persistent user/admin notifications, and finance/operations screens. The Rust code compiles and migrations apply to an isolated local PostgreSQL database. The payment/refund/notification routes passed a focused authenticated API smoke run. The Playwright/Next BFF scenario is added but still needs a browser run against the full stack. Notch Pay checkout/webhooks are sandbox-only and have not been exercised with merchant credentials. Supplier cost reconciliation remains unavailable. Customer terms and privacy documents are drafts, not legal approval or a production-ready contract.
+
+## Follow-up · 20 November 2026
+
+- `npm run build` passes after moving the source-footage reel into the marketing page generator; the generated home page now includes it on every build. The three clips are licensed Pexels excerpts, silent, explicitly labeled as unprocessed source video, and load only after playback is requested. `THIRD_PARTY_NOTICES.md` records the sources and usage context.
+- `npm run test:integration` passes all **24 Chromium scenarios** against the local Rust API, Next admin, PostgreSQL and Redis stack. The new check confirms both videos expose controls/posters and playback progresses only after an explicit play request. The admin session test now chooses a session by its stable identifier, since labels such as “Chrome on Linux” can describe more than one browser session.
+- The complete Rust workspace test suite passed after rebuilding with system OpenSSL (`OPENSSL_NO_VENDOR=1 cargo test --workspace --locked --offline`). Earlier focused backend verification also passed: 10 backend tests and `cargo check -p meno-backend`.
+- Payment/business assumptions and acceptance tests are captured in `EGM-DELIVERY-BRIEF.md`. Official Notch Pay docs were checked for its XAF/MTN/Orange hosted flow and HMAC webhook scheme. Manual card/bank recording compiles and migration `0008` applies to an isolated local PostgreSQL database. The authenticated manual payment/refund/inbox endpoints passed a focused API smoke run; the corresponding Next BFF/browser scenario remains unrun. Provider usage reconciliation remains unimplemented; no live payment or provider request was made. Current USD checkout remains test-only.
+- Migration `0008` and the finance handlers compiled and applied successfully to a temporary local PostgreSQL database. The new `control-next.spec.ts` finance scenario has not yet been run through the Next BFF/browser; the backend API flow passed a focused smoke run. The finance export added in the current continuation has its SQL checked with PostgreSQL `EXPLAIN`; compiling and browser testing it remain pending because Cargo is not installed in this environment.
+- The root bundle still reports a 536 KB minified lazy LiveKit client chunk (140.68 KB gzip). It is not loaded on the marketing or local-preview path; further split only if real route-level measurements show a benefit. Existing upstream Zod annotation warnings are non-fatal.
+
+## Media, SDK and terms follow-up
+
+- Added a third portrait source excerpt from Pexels, author Ivan S, and recorded the source page/license in `THIRD_PARTY_NOTICES.md`. The Pexels terms permit commercial use but prohibit implying an endorsement; the landing-page disclosure identifies the video as unaltered stock footage.
+- The uploaded `live-swap-1476.mp4` was inspected (16 seconds, portrait H.264 plus AAC audio, identifiable people) but withheld from public assets because the upload supplied no licence/release evidence. Its publication gate is documented in `THIRD_PARTY_NOTICES.md`.
+- Added `docs/DECART-INTEGRATION.md` with verified SDK examples for Lucy 2.6 realtime and queue jobs. Existing `src/realtime.ts` still uses `createDecartClient` + `models.realtime("lucy-2.6")` and a short-lived token provider; no permanent key was placed in browser code. The current backend broker is explicitly local/personal and paid multi-user metering remains blocked.
+- Expanded the customer EULA, service terms, and privacy drafts, including current evaluation limits and the missing operator, jurisdiction, payment, refund and provider-agreement details. They remain drafts pending legal review and company details.
+
+## Account scaling follow-up
+
+- Admin account search now runs on the backend and returns 25-row keyset pages, with a hard maximum of 100 and case-insensitive email-prefix filtering. Migration `0006` adds a `text_pattern_ops` index; the Next.js BFF forwards only this endpoint's query string, and the admin page provides search, next and previous controls.
+- Admin production build, TypeScript typecheck and 2 unit tests pass. The cursor query's prepared SQL and ordering were checked against local PostgreSQL; the prefix index appears in a forced-index plan (the planner correctly chooses a sequential scan for this tiny fixture database). Changed TS/TSX files also pass syntax parsing.
+- A fresh Rust compile and API integration rerun are pending: Cargo is not installed in this execution environment, and replacing it with a full toolchain is outside available disk headroom. The current integration binary predates the cursor endpoint, so it was not used to claim endpoint verification. The prior 24-scenario result above applies to the pre-pagination source revision.
+
+## 3D and component update
+
+- The production Vite and Next.js standalone builds passed. All 23 Chromium integration scenarios passed with the local Rust, PostgreSQL and Redis stack. The Admin unit suite passed (2 tests); the backend Cargo suite passed (10 tests), and `cargo check -p meno-backend` passed against the local database schema.
+- The 3D portrait deck passed keyboard selection, mobile layout and reduced-motion checks on the home and features pages. A desktop smoke test verified pointer tilt and routed pause behavior.
+- The studio tests covered the live camera startup indicator, photo crop and consent reset, hold-to-remove, animated look label, and spoiler reveal. The payment tests covered the credit cart and hosted checkout handoff with a simulated Stripe page and signed webhook fixtures.
+- User credit history is served from the authenticated ledger endpoint and validated for ownership, date-range bounds, complete daily data and credited webhook totals. Admin analytics aggregate daily use, purchases and adjustments. Browser checks cover encrypted session metadata, current-session protection, and revoking a second real admin session; the admin status bars explicitly identify themselves as configuration snapshots without uptime history.
+
+The Kokonut UI catalog review covered 116 public registry components. Five additional components now serve actual studio workflows: searchable command actions, persistent appearance preferences, async apply feedback, and dismissible status notices. The Apply animation is split into its own lazy chunk. React Bits FuseButton provides a four-second photo-removal undo. ScrollExpand reveals the illustrative concept through a lazy-loaded React island. The effect picker adds a 21st.dev-inspired CSS spotlight and subtle 3D tilt without pointer-driven React renders. The studio checks cover command search/theme persistence, apply feedback, reversible photo removal and the pointer spotlight, including accessible selection and reduced-motion behavior. The homepage scroll expansion test verifies its lazy-loaded illustration, scroll progress and overlay keyboard visibility.
+
+## Previous optimization pass
+
+- The integration runner serves the Vite production build and the Next.js standalone admin. The 16 Chromium scenarios use the Rust API, PostgreSQL 17, and Redis 7. They cover camera cancellation and restart, dialog focus and Escape, reduced-motion changes, storefront retries and confirmation pages, and authenticated admin tasks.
+- Signed Stripe fixtures exercise the HTTP webhook and the real wallet transaction. Invalid signatures, stale events, live-mode events, wrong amounts, and wrong currencies leave the wallet unchanged. Simultaneous delivery and replay credit the wallet once and activate the licence. The browser checkout handoff uses a simulated Stripe page. A Stripe account has not been connected.
+- The existing 13 Rust tests and 2 admin unit tests pass. Both web production builds pass. Linux Tauri passes `cargo check --locked --manifest-path tauri-app/Cargo.toml` in a Debian 13 container with GTK and WebKit development libraries. A gRPC smoke test read the authenticated wallet and denied an anonymous request. A loopback load check made 100 new reservations against one wallet at concurrency 16, with 100 successes and the expected final balance. Nginx serves the new checkout routes, returns 404 for missing static paths, and serves fingerprinted assets with gzip and immutable caching.
+- The shared 1536×1024 illustration sheet decreased from 2,445,321 bytes (PNG) to 260,134 bytes (WebP). The dimensions and crop positions are unchanged. Credit and account dialogs and the studio’s admin entry load when opened.
+
+## Earlier verification · 17 November 2026
+
+## Verified
+
+- Production frontend build: TypeScript + Vite, studio and standalone landing entry points.
+- Seven Chromium scenarios: camera start/stop with fake media, cleanup, comparison, presets, reference photo and consent, account/credits entry, onboarding, narrow viewport, admin entry protection, marketing carousel, comparison range, keyboard controls, mobile menu and reduced-motion behavior.
+- Separate Next.js 16.4.6 + genuine shadcn/ui admin: standalone production build and two authenticated-session unit tests pass. Three browser scenarios use the real Rust/Postgres/Redis stack: anonymous/ordinary-user denial, CSRF rejection, HttpOnly sessions, no localStorage credentials, write-only provider-key rotation, persistent price/prompt edits (restored after the test), audited credits, licence grant and device activation, suspension blocking access and restoration, logout, and mobile navigation without overflow. No Stripe payment or provider video request was made.
+- Rust tests: mocked HTTP video pipeline/backpressure/frame validation/payment exhaustion, webhook HMAC tamper/replay checks, authenticated secret encryption, authorization/suspension, null licence account listing, refresh-token rotation, idempotent admin adjustment, concurrent wallet reservation, settlement/refund and duplicate payment crediting.
+- SQLx macros compile against migrations; checked-in `.sqlx` metadata supports offline builds. Reservation uses a PostgreSQL function to preserve atomic row locking while reducing network round trips.
+
+The 17 November portable run had **13 passing Rust tests**, **2 passing admin unit tests** and **10 passing browser scenarios**. `scripts/test-integration.mjs` starts/stops the real local services and generates test secrets in memory. Raw logs are in `docs/verification/`; screenshots are in `docs/screenshots/` and show test fixtures. GUI/native hardware verification is separate.
+
+Compose interpolation and syntax, setup idempotence and the ZIP integrity/exclusion checks are validated. Full Docker image builds were not run together here because the environment has insufficient disk headroom. The production build means optimized frontend compilation; it does not certify the entire product for commercial production.
+
+## Local backend load measurements
+
+Shared Cloud development environment, 2 CPU quota, loopback HTTP, PostgreSQL/Redis in Docker, 16 concurrent requests and 100 requests per endpoint. No TLS, WAN, production traffic distribution, long soak or distributed deployment. Each run uses authenticated users. Fresh reservation keys are unique; all requests target one wallet, intentionally exercising lock contention. Auth/rate limits remain enabled.
+
+| Scenario | Balance p50 | Balance p99 | Fresh reservation p50 | Fresh reservation p99 | HTTP successes |
+|---|---:|---:|---:|---:|---:|
+| Initial debug / cold | 8.31 ms | 167.08 ms | 27.54 ms | 145.26 ms | 200 / 200 |
+| Release before SQL function | 3.17 ms | 23.68 ms | 16.34 ms | 103.11 ms | 200 / 200 |
+| Release after SQL function | 3.51 ms | 25.46 ms | 13.10 ms | 55.01 ms | 200 / 200 |
+
+Final observed throughput: ~916 fresh reservations/second in the short same-wallet run. This is a short local sample, not a capacity guarantee. The runs were not an isolated controlled experiment; background load and warm-up vary. The **sub-5 ms p99 target is not met**. Further work should measure realistic multiple-wallet distributions, co-locate services, profile queue time/DB/network costs and establish a production concurrency budget. Balance notifications are push-based in the backend, so no video-frame-rate polling is required.
+
+Raw JSON: `docs/benchmarks/`. Balance uses oha; fresh reservations use the included Rust `load_hotpaths` driver because each request must have a unique idempotency key. Never benchmark repeated keys and label them fresh reservations.
+
+## Not verified / not complete
+
+- No real cloud transformation session: no usable production provider credential or paid session was supplied. Likeness, temporal stability, remote frame rate, actual glass-to-glass latency and fast-mode improvement remain unmeasured.
+- No real physical webcam or v4l2loopback kernel device was available. Browser tests use a fake camera; Rust tests use synthetic frames/mock endpoints. Linux RGB24 output and binary WebRTC bridge need real hardware/call-app testing.
+- The Linux Tauri compile check passes in a container. Native GUI runtime and macOS and Windows builds still require testing on their respective platforms. Cargo reports the unused updater dependency while signed update delivery remains pending.
+- Windows and macOS virtual-camera components are explicit unsupported stubs. No signed/notarized desktop installers were produced.
+- No real Stripe purchase, refund, dispute or production webhook delivery was exercised. Real payment keys are gated; no money was collected.
+- Provider usage reconciliation and commercial Meno-wallet enforcement remain unfinished. Client-reported session failure notifications are not authoritative job records or billing evidence. Complete licence enforcement, password reset/email verification/MFA and operational recovery are also unfinished.
+- No production certificate pins or updater verification channel were provisioned. Production backend startup and release desktop permanent-key/account calls are gated. Existing standard TLS validation is not misrepresented as pinning.
+- Static hosted preview does not deploy the Rust services, databases, signing keys or credentials.
+
+Engineering targets, not promises: ≤250 ms steady-state model glass-to-glass at native resolution; <2 seconds usable desktop UI cold start on a recent desktop. Those require target-hardware measurements. Marketing animations are isolated to the landing page; the webcam preview does not import the cloud SDK until cloud mode is started.

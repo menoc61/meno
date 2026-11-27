@@ -1,0 +1,12 @@
+{
+  "concurrency": 16,
+  "p50_ms": 16.3356,
+  "p95_ms": 85.326767,
+  "p99_ms": 103.109921,
+  "profile": "development, local HTTP, fresh idempotency keys",
+  "requests": 100,
+  "requests_per_second": 456.2636105716352,
+  "statuses": {
+    "200": 100
+  }
+}

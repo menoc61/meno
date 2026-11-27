@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_audit(actor,action,reason,idempotency_key,request_hash) VALUES($1,'integration.rotate','Video provider credential rotated',$2,'')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1d5e62a7f54c1e5580c642796aef371b5a84a0a5fe012b024b43b208794d2caf"
+}
