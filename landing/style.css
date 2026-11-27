@@ -19,3 +19,55 @@
 .scroll-expand__overlay a:hover{background:#e6f1ff;color:#09234c}
 .scroll-expand-disclosure{position:absolute;z-index:2;bottom:20px;left:22px;margin:0;color:#a7b7d1;font-size:9px;letter-spacing:.04em;pointer-events:none}
 @media(max-width:600px){.scroll-expand__overlay{padding:22px}.scroll-expand-kicker{font-size:7px}.scroll-expand__overlay h2{font-size:clamp(32px,9vw,52px)}.scroll-expand__overlay p{font-size:12px}.scroll-expand__overlay a{font-size:10px;margin-top:18px}.scroll-expand-disclosure{font-size:7px;bottom:10px;left:12px}}
+
+/* ── Interactive 3D Showcase Stage ───────────────────────────────────── */
+.showcase-3d{padding-bottom:110px}
+.showcase-3d-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:stretch}
+.showcase-3d-card{position:relative;background:var(--ink);color:var(--paper);border:1px solid #24395c;padding:28px;overflow:hidden;transform-style:preserve-3d;transition:transform .28s var(--ease);display:flex;flex-direction:column;gap:20px}
+.showcase-3d-sheen{position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--lx,50%) var(--ly,50%),rgba(13,140,253,.2),rgba(194,217,253,.05) 35%,transparent 65%);z-index:1}
+.showcase-3d-header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.showcase-3d-badge{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:1.4px;color:var(--ice)}
+.showcase-3d-tag{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1.2px;color:#8ab1e3}
+.showcase-3d-media{position:relative;z-index:2;border:1px solid #274066;background:#030b20;overflow:hidden;aspect-ratio:16/9}
+.showcase-3d-media video{width:100%;height:100%;object-fit:cover;display:block}
+.showcase-3d-controls{position:relative;z-index:2;display:flex;flex-direction:column;gap:16px}
+.showcase-3d-tabs{display:flex;flex-wrap:wrap;gap:10px}
+.showcase-3d-tabs button{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;border:1px solid #2f4a74;color:#9fc0ea;transition:background .2s,border-color .2s,color .2s}
+.showcase-3d-tabs button.active,.showcase-3d-tabs button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.showcase-3d-prompt{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #1f3353}
+.showcase-3d-prompt .label{color:#7da2d4}
+.showcase-spoiler-copy{font-size:12px;line-height:1.7;color:var(--ice)}
+.showcase-lab-panel{background:var(--paper2);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.showcase-lab-head h3{font-family:Meno;font-size:clamp(26px,2.5vw,38px);letter-spacing:-1.2px;line-height:1.15;font-weight:450;margin:14px 0 12px}
+.showcase-dynamic-word{color:var(--blue);font-style:italic;font-weight:350}
+.showcase-lab-head p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
+.showcase-straighten-wrap{border:1px solid var(--line);background:var(--paper);padding:12px;overflow:hidden}
+.showcase-lab-footer{padding-top:4px}
+
+/* ── Forge-Inspired 3D Point-Light Footer ────────────────────────────── */
+.site-footer{position:relative;background:var(--ink);color:var(--paper);overflow:hidden;border-top:1px solid #192b49;padding:64px 0 34px!important}
+.footer-pointlight{position:absolute;inset:0;pointer-events:none;background:radial-gradient(640px circle at var(--fx,50%) var(--fy,35%),rgba(13,140,253,.22),rgba(0,94,255,.08) 32%,transparent 65%)}
+.footer-shell{position:relative;z-index:1}
+.footer-forge-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:42px;padding:0 0 48px!important;border-bottom:1px solid #1a2d4c}
+.footer-brand-col p{color:#8eb0dc!important;font-size:12px;line-height:1.8;margin:18px 0 20px}
+.footer-status-pill{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1.3px;color:var(--ice);padding:7px 12px;border:1px solid #253d64;background:#07132f}
+.footer-status-pill i{width:6px;height:6px;border-radius:50%;background:#38d399;box-shadow:0 0 10px #38d399}
+.site-footer .footer-directory nav>.label{color:var(--sky)}
+.site-footer .footer-directory nav>a{color:#9ab6dc}
+.site-footer .footer-directory nav>a:hover{color:#fff}
+.footer-cta-col{display:flex;flex-direction:column;align-items:start;gap:14px}
+.footer-cta-col>.label{color:var(--sky)}
+.footer-cta-col>p{font-size:12px;line-height:1.8;color:#8eb0dc;margin:0}
+.footer-launch-btn{display:inline-flex;align-items:center;gap:16px;padding:13px 18px;background:var(--blue);color:#fff;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--sky);transition:background .25s,transform .25s}
+.footer-launch-btn:hover{background:var(--sky);transform:translateY(-2px)}
+.footer-giant-word{font-family:Meno;font-weight:800;font-size:clamp(84px,16vw,230px);line-height:.84;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px rgba(194,217,253,.22);padding:34px 0 18px;user-select:none}
+.footer-giant-word span{color:rgba(13,140,253,.5);-webkit-text-stroke:0}
+.site-footer .footer-top{padding:24px 0 22px;display:flex;justify-content:space-between;align-items:center}
+.site-footer .footer-top>span{color:#6e8eb9}
+.site-footer .footer-top button{color:#a8c3e7}
+.site-footer .footer-top button:hover{color:#fff;border-color:var(--sky)}
+.site-footer .footer-bottom{border-top-color:#1a2d4c;color:#6e8eb9}
+.site-footer .footer-bottom a{color:var(--ice)}
+
+@media(max-width:1000px){.showcase-3d-grid{grid-template-columns:1fr}.footer-forge-grid{grid-template-columns:1fr 1fr;gap:30px}}
+@media(max-width:600px){.footer-forge-grid{grid-template-columns:1fr}.site-footer .footer-top{flex-direction:column;align-items:start;gap:16px}}

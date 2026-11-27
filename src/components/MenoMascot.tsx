@@ -43,9 +43,9 @@ function injectCSS() {
   to   { opacity: 1 }
 }
 @keyframes meno-beam-drift {
-  0%   { transform: translateY(0)   opacity: 0.5  }
-  50%  { opacity: 1 }
-  100% { transform: translateY(-18px); opacity: 0.5 }
+  0%   { transform: translateY(0); opacity: 0.5; }
+  50%  { opacity: 1; }
+  100% { transform: translateY(-18px); opacity: 0.5; }
 }
 /* beam lines inside MenoBeams */
 .meno-beam { animation: meno-beam-drift var(--bd, 4s) ease-in-out infinite alternate; }
