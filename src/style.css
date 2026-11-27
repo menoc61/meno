@@ -183,3 +183,12 @@ html:has(.onboarding),html:has(.modal-backdrop){overflow:hidden;height:100%}body
 .mobile-brand{display:none}
 @media(max-width:480px){.topbar .crumb{display:none}.topbar .mobile-brand{display:inline-flex;align-items:center;gap:5px;color:var(--text);font-family:'Manrope Variable',sans-serif;font-size:13px;font-weight:700;letter-spacing:-.04em}.studio-demo-control{top:56px;bottom:auto;right:11px}}
 @media(max-width:360px){.topbar .mobile-brand{display:inline-flex}.topbar>div:first-child>svg,.topbar>div:first-child>span:last-child{display:none}}
+
+/* Brand motion: the approved mark remains unchanged; the signal is a separate abstract vector. */
+.brand-mark{transform-origin:50% 70%;transition:transform .48s cubic-bezier(.2,.8,.2,1),filter .48s ease}
+.wordmark:hover .brand-mark,.wordmark:focus-within .brand-mark{transform:translateY(-2px) rotate(-5deg) scale(1.06);filter:drop-shadow(0 3px 10px #4ba8ff80)}
+.onboarding-visual>.meno-signal{position:absolute;z-index:2;top:24px;left:24px;width:78px;height:78px;color:#b7ddff;filter:drop-shadow(0 0 15px #3199ff90);animation:meno-signal-float 5s ease-in-out infinite}
+.meno-signal svg{display:block;width:100%;height:100%}.meno-signal .signal-orbit{transform-origin:48px 48px;animation:meno-signal-orbit 13s linear infinite}.meno-signal .signal-core{transform-origin:48px 48px;animation:meno-signal-breathe 4s ease-in-out infinite}
+@keyframes meno-signal-float{50%{transform:translateY(-7px)}}@keyframes meno-signal-orbit{to{transform:rotate(360deg)}}@keyframes meno-signal-breathe{50%{transform:scale(.89)}}
+@media(max-width:620px){.onboarding-visual>.meno-signal{top:15px;left:15px;width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.brand-mark{transition:none}.wordmark:hover .brand-mark,.wordmark:focus-within .brand-mark{transform:none;filter:none}.onboarding-visual>.meno-signal,.meno-signal .signal-orbit,.meno-signal .signal-core{animation:none}}

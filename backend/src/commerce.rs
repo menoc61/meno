@@ -71,17 +71,13 @@ async fn me(State(s): State<AppState>, h: HeaderMap) -> Result<Json<serde_json::
     .fetch_all(&s.pool)
     .await
     .map_err(error)?;
-    let license = if row.role == "admin" {
-        Some(match entitlement {
-            Some(e) if e.active => serde_json::json!({"active":true,"seats":e.seats.max(99),"version":e.version}),
-            Some(e) => serde_json::json!({"active":true,"seats":99,"version":e.version}),
-            None => serde_json::json!({"active":true,"seats":99,"version":1}),
-        })
+    let license_json = if row.role == "admin" {
+        Some(serde_json::json!({"active":true,"seats":99,"version":1}))
     } else {
-        entitlement.map(|e| serde_json::json!({"active":e.active,"seats":e.seats,"version":e.version}))
+        entitlement.map(|e|serde_json::json!({"active":e.active,"seats":e.seats,"version":e.version}))
     };
     Ok(Json(
-        serde_json::json!({"id":id,"email":row.email,"role":row.role,"balance":balance,"license":license,"devices":devices.into_iter().map(|d|serde_json::json!({"id":d.device_id,"name":d.device_name})).collect::<Vec<_>>()}),
+        serde_json::json!({"id":id,"email":row.email,"role":row.role,"balance":balance,"license":license_json,"devices":devices.into_iter().map(|d|serde_json::json!({"id":d.device_id,"name":d.device_name})).collect::<Vec<_>>()}),
     ))
 }
 #[derive(Deserialize)]
@@ -183,33 +179,20 @@ async fn activate(
     })?;
     let signing = SigningKey::from_bytes(&key);
     let mut tx = s.pool.begin().await.map_err(error)?;
-    let role: String = sqlx::query_scalar("SELECT role FROM users WHERE id=$1")
-        .bind(user)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(error)?;
     let entitlement = sqlx::query!(
         "SELECT active,seats,version FROM entitlements WHERE user_id=$1 FOR UPDATE",
         user
     )
     .fetch_optional(&mut *tx)
     .await
-    .map_err(error)?;
-    let (ent_seats, ent_version) = if role == "admin" {
-        match entitlement {
-            Some(e) => (e.seats.max(99), e.version),
-            None => (99, 1),
-        }
-    } else {
-        let e = entitlement.ok_or(ApiError(
-            StatusCode::PAYMENT_REQUIRED,
-            "studio license required",
-        ))?;
-        if !e.active {
-            return Err(ApiError(StatusCode::FORBIDDEN, "license is revoked"));
-        }
-        (e.seats, e.version)
-    };
+    .map_err(error)?
+    .ok_or(ApiError(
+        StatusCode::PAYMENT_REQUIRED,
+        "studio license required",
+    ))?;
+    if !entitlement.active {
+        return Err(ApiError(StatusCode::FORBIDDEN, "license is revoked"));
+    }
     let exists = sqlx::query!(
         "SELECT device_id FROM activations WHERE user_id=$1 AND device_id=$2",
         user,
@@ -224,7 +207,7 @@ async fn activate(
         .await
         .map_err(error)?
         .unwrap_or(0);
-    if !exists && count >= ent_seats as i64 {
+    if !exists && count >= entitlement.seats as i64 {
         return Err(ApiError(
             StatusCode::CONFLICT,
             "device limit reached; deactivate another device",
@@ -234,7 +217,7 @@ async fn activate(
     let claims = LicenseClaims {
         user_id: user,
         device_id: r.device_id,
-        version: ent_version,
+        version: entitlement.version,
         expires_at: crate::auth::now() as u64 + 86400,
         product: "meno-studio".into(),
     };

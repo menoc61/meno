@@ -96,8 +96,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/notchpay/purchases", post(notchpay_purchase))
         .route("/api/v1/notchpay/webhook", post(notchpay_webhook))
         .route("/api/v1/notchpay/verify", post(notchpay_verify_return))
-        .route("/api/realtime-token", post(local_token))
         .route("/api/v1/realtime-token", post(admin_realtime_token))
+        .route("/api/realtime-token", post(local_token))
         .layer(axum::extract::DefaultBodyLimit::max(65536))
         .with_state(state)
 }
@@ -590,7 +590,6 @@ async fn local_token(
         serde_json::json!({"apiKey":token["apiKey"],"expiresAt":token["expiresAt"]}),
     ))
 }
-/// Authenticated realtime token minting for administrator accounts (web & desktop) with unlimited credit access.
 async fn admin_realtime_token(
     State(s): State<AppState>,
     h: HeaderMap,
@@ -607,27 +606,24 @@ async fn admin_realtime_token(
             "administrator access required",
         ));
     }
-    let key = crate::secrets::provider_key(&s.pool).await.map_err(|_| {
-        ApiError(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "video service is not configured",
-        )
-    })?;
-    let mut payload = serde_json::json!({
-        "expiresIn": 60,
-        "allowedModels": ["lucy-2.6"],
-        "constraints": {"realtime": {"maxSessionDuration": 120}}
-    });
-    if let Some(origin) = h.get("origin").and_then(|v| v.to_str().ok()) {
-        if origin.starts_with("http://localhost:") || origin.starts_with("http://127.0.0.1:") {
-            payload["allowedOrigins"] = serde_json::json!([origin]);
-        }
-    }
+    let key = match crate::secrets::provider_key(&s.pool).await {
+        Ok(k) if !k.trim().is_empty() => k,
+        _ => std::env::var("DECART_API_KEY").map_err(|_| {
+            ApiError(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "video service is not configured",
+            )
+        })?,
+    };
     let response = s
         .http
         .post("https://api.decart.ai/v1/client/tokens")
         .header("X-API-KEY", key)
-        .json(&payload)
+        .json(&serde_json::json!({
+            "expiresIn": 60,
+            "allowedModels": ["lucy-2.6"],
+            "constraints": {"realtime": {"maxSessionDuration": 120}}
+        }))
         .send()
         .await
         .map_err(internal)?

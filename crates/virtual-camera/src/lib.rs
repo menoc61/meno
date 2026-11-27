@@ -1,11 +1,16 @@
+#[cfg(target_os = "linux")]
 use anyhow::{bail, Result};
+#[cfg(not(target_os = "linux"))]
+use anyhow::Result;
 use meno_core::{Frame, VirtualCameraSink};
 use serde::Serialize;
 use std::{
-    fs::{File, OpenOptions},
+    fs::File,
     io::Write,
     path::Path,
 };
+#[cfg(target_os = "linux")]
+use std::fs::OpenOptions;
 #[derive(Serialize)]
 pub struct DriverStatus {
     pub available: bool,

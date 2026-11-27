@@ -1,6 +1,5 @@
 target
 node_modules
-**/node_modules
 .git
 work
 playwright-report

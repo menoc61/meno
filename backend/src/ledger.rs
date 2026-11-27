@@ -33,21 +33,13 @@ pub async fn reserve(
         .fetch_optional(pool)
         .await?;
     if role.as_deref() == Some("admin") {
-        let model_exists: Option<String> =
-            sqlx::query_scalar("SELECT model FROM pricing WHERE model=$1")
-                .bind(&request.model)
-                .fetch_optional(pool)
-                .await?;
-        if model_exists.is_none() {
-            bail!("unknown model")
-        }
         return Ok(Reservation {
             id: Uuid::new_v4(),
             user_id: user,
             model: request.model.clone(),
             reserved: 0,
             consumed: 0,
-            status: "consumed".into(),
+            status: "reserved".to_string(),
             duration_seconds: request.seconds,
         });
     }

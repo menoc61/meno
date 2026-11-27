@@ -24,7 +24,8 @@ if args.include_dist:
 root_files = {'Cargo.toml', 'Cargo.lock', 'package.json', 'package-lock.json', 'README.md',
               'DEMARRER.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'compose.yaml',
               'compose.data.yaml', '.env.example', '.gitignore', '.dockerignore',
-              'index.html', 'components.json', 'vite.config.ts', 'tsconfig.json', 'playwright.config.ts'}
+              'index.html', 'components.json', 'vite.config.ts', 'tsconfig.json', 'playwright.config.ts',
+              'skills-lock.json'}
 excluded = {'node_modules', '.git', '.next', 'target', '.local', 'work', 'test-results',
             'playwright-report', '__pycache__', 'legacy-tests'}
 if not args.include_dist:

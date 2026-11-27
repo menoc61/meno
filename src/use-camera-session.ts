@@ -45,11 +45,11 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
     quality: string;
   }>(idleQuality);
   const active = state === 'connected' || state === 'generating' || state === 'demo';
-  const reportFailure = (category: 'provider_connect'|'provider_session'|'camera_access') => {
+  const reportFailure = (category: 'provider_connect' | 'provider_session' | 'camera_access') => {
     if (typeof crypto === 'undefined' || !crypto.randomUUID) return;
     void api('/api/v1/me/session-failures', 'POST', {
       diagnostic_id: crypto.randomUUID(), category,
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const stop = useCallback(() => {
@@ -150,8 +150,7 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
           onError(reason === 'insufficient_credits'
             ? 'Provider credits are exhausted. Your camera has been stopped.'
             : `Session ended: ${reason}`);
-        }, signal, cloud.image, cloud.enhance,
-        cloud.admin ? async () => (await api<{ apiKey: string }>('/api/v1/realtime-token', 'POST')).apiKey : undefined);
+        }, signal, cloud.image, cloud.enhance, cloud.admin);
       if (signal.aborted) session.stop();
       else capture.session = session;
     } catch (error) {
