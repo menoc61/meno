@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, ViewTransition, type ReactNode } from 'react';
 
 type Props = {
   children: ReactNode;
@@ -22,14 +22,16 @@ export default function StudioDialog({ children, close, label, labelledBy, class
   }, []);
 
   return (
-    <dialog ref={ref} className="modal-backdrop studio-dialog" aria-label={label}
-      aria-labelledby={labelledBy} onCancel={event => {
-        event.preventDefault();
-        if (!busy) close();
-      }} onClick={event => {
-        if (event.target === event.currentTarget && !busy) close();
-      }}>
-      <div className={className ? `modal ${className}` : 'modal'}>{children}</div>
-    </dialog>
+    <ViewTransition exit="studio-dialog-exit" default="none">
+      <dialog ref={ref} className="modal-backdrop studio-dialog" aria-label={label}
+        aria-labelledby={labelledBy} onCancel={event => {
+          event.preventDefault();
+          if (!busy) close();
+        }} onClick={event => {
+          if (event.target === event.currentTarget && !busy) close();
+        }}>
+        <div className={className ? `modal ${className}` : 'modal'}>{children}</div>
+      </dialog>
+    </ViewTransition>
   );
 }

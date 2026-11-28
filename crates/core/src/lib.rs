@@ -83,7 +83,7 @@ impl Transform for MockTransform {
     async fn apply(&self, mut frame: Frame) -> Result<Frame> {
         frame.validate()?;
         let mut data = frame.rgb.to_vec();
-        for pixel in data.chunks_exact_mut(3) {
+        for pixel in data.as_chunks_mut::<3>().0 {
             pixel.swap(0, 2);
         }
         frame.rgb = data.into();
@@ -164,7 +164,7 @@ pub fn synthetic(
         loop {
             tokio::select! { _ = cancel.cancelled() => return Ok(()), _ = tick.tick() => {} }
             let mut data = vec![0; width as usize * height as usize * 3];
-            for (i, p) in data.chunks_exact_mut(3).enumerate() {
+            for (i, p) in data.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                 p.copy_from_slice(&[
                     (i as u32 % width) as u8,
                     (i as u32 / width) as u8,

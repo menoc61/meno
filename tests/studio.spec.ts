@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test.use({baseURL:'http://localhost:1420',colorScheme:'dark',viewport:{width:1440,height:1040},permissions:['camera']});
+test.use({baseURL:process.env.MENO_E2E_URL ?? 'http://localhost:1420',colorScheme:'dark',viewport:{width:1440,height:1040},permissions:['camera']});
 test.beforeEach(async({page},info)=>{if(!info.title.startsWith('new user'))await page.addInitScript(()=>localStorage.setItem('meno.onboarding.v1','done'))});
 test('studio camera, effects and settings',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -20,12 +20,117 @@ test('studio camera, effects and settings',async({page})=>{
  await page.getByRole('button',{name:'Settings',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();
  await page.getByLabel('Evaluation session token').fill('temporary-test-only');await page.getByRole('button',{name:'Done',exact:true}).click();
  expect(await page.evaluate(()=>Object.values(localStorage).some(v=>v.includes('temporary-test-only')))).toBe(false);
- await page.getByRole('button',{name:'Set up virtual camera'}).click();await expect(page.getByRole('heading',{name:'Virtual camera setup'})).toBeVisible();await page.getByRole('button',{name:'Got it'}).click();
+ await page.getByRole('button',{name:'Set up virtual camera'}).click();await expect(page.getByRole('heading',{name:'Virtual camera setup'})).toBeVisible();await expect(page.getByRole('heading',{name:'Use OBS as the virtual camera bridge'})).toBeVisible();await expect(page.getByRole('button',{name:'Download OBS Studio'})).toBeVisible();await expect(page.getByText(/WhatsApp Desktop or Telegram Desktop/)).toBeVisible();await expect(page.getByRole('button',{name:'OBS Virtual Camera setup and troubleshooting'})).toBeVisible();await expect(page.getByRole('button',{name:'Get the official DroidCam OBS plugin'})).toBeVisible();await page.getByRole('button',{name:'Got it'}).click();
  expect(errors).toEqual([]);
+});
+test('Windows setup distinguishes phone input from WhatsApp virtual output', async ({ page }) => {
+ await page.addInitScript(() => {
+  Object.defineProperty(window, '__TAURI_INTERNALS__', { value: { invoke: async (command: string) => command === 'driver_status' ? { available: false, platform: 'Windows', guidance: 'Use the OBS setup guide.' } : null } });
+ });
+ await page.goto('/?setup=1');
+ await page.getByRole('button',{name:'Set up virtual camera'}).click();
+ await expect(page.getByText(/DroidCam Virtual Output is a separate Windows option/)).toBeVisible();
+ await expect(page.getByText(/DroidCam OBS plugin adds phone video as an OBS source/)).toBeVisible();
+ await expect(page.getByText(/DroidCam Virtual Camera Drivers/)).toBeVisible();
+ await expect(page.getByText(/Tools → DroidCam Virtual Output/)).toBeVisible();
+ await expect(page.getByText(/choose DroidCam Video/)).toBeVisible();
+ await expect(page.getByText(/requires administrator approval/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Download Windows camera driver and OBS output plugin'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Review developer notes and compatibility'})).toBeVisible();
 });
 test('small screen has no horizontal overflow',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.getByRole('heading',{name:'Camera studio.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:test.info().outputPath('meno-mobile.png'),fullPage:true});});
 
-test('new user onboarding explains credits and offers free preview',async({page})=>{await page.goto('/');await expect(page.getByRole('dialog',{name:'Welcome to Meno'})).toBeVisible();await page.screenshot({path:test.info().outputPath('meno-onboarding.png'),fullPage:true});await page.getByRole('button',{name:'Make yourself at home'}).click();await expect(page.getByRole('heading',{name:'Find a look that feels like you.'})).toBeVisible();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.getByText('Windows and macOS camera components are still in development.')).toBeVisible();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.getByText('Indicative preview pricing. Payments are not enabled yet.')).toBeVisible();await page.getByRole('button',{name:'Try free preview',exact:true}).click();await expect(page.getByRole('dialog',{name:'Welcome to Meno'})).not.toBeVisible();});
+test('studio settings include camera, microphone permission, and appearance controls', async ({ page }) => {
+  await page.goto('/?setup=1');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Studio settings' });
+  await expect(dialog.getByRole('heading', { name: 'Camera & preview' })).toBeVisible();
+  await expect(dialog.getByLabel('Camera input')).toBeVisible();
+  await expect(dialog.getByRole('switch', { name: /Mirror preview/ })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Microphone' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Check microphone permission' })).toBeVisible();
+  await page.context().grantPermissions(['camera', 'microphone']);
+  await dialog.getByRole('button', { name: 'Check microphone permission' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Permission granted. The test stream was stopped');
+  await expect(dialog.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+  const brandLogo = dialog.locator('.settings-brand img');
+  await expect(brandLogo).toHaveAttribute('src', '/brand/meno-product-mark-colour.svg');
+  await expect.poll(() => brandLogo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('camera, mirror, and fast-mode preferences persist across app restarts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const devices = [{
+      deviceId: 'camera-settings-test',
+      groupId: 'camera-settings-group',
+      kind: 'videoinput' as MediaDeviceKind,
+      label: 'Saved test camera',
+      toJSON: () => ({}),
+    }] as MediaDeviceInfo[];
+    Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', {
+      configurable: true,
+      value: async () => devices,
+    });
+  });
+  await page.goto('/?setup=1');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Studio settings' });
+  await dialog.getByLabel('Camera input').selectOption('camera-settings-test');
+  await dialog.getByRole('switch', { name: /Mirror preview/ }).click();
+  await dialog.getByRole('switch', { name: /Fast mode/ }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('meno.camera-input'))).toBe('camera-settings-test');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const reopened = page.getByRole('dialog', { name: 'Studio settings' });
+  await expect(reopened.getByLabel('Camera input')).toHaveValue('camera-settings-test');
+  await expect(reopened.getByRole('switch', { name: /Mirror preview/ })).toHaveAttribute('aria-checked', 'false');
+  await expect(reopened.getByRole('switch', { name: /Fast mode/ })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('call launchers open a validated WhatsApp number and Telegram username', async ({ page }) => {
+  await page.context().route('https://wa.me/**', route => route.fulfill({ status: 200, body: 'WhatsApp link opened' }));
+  await page.context().route('https://t.me/**', route => route.fulfill({ status: 200, body: 'Telegram link opened' }));
+  await page.goto('/?setup=1');
+
+  await page.getByLabel('Phone number or call link').fill('+1 (555) 123-4567');
+  const whatsappPopup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open WhatsApp' }).click();
+  const whatsappPage = await whatsappPopup;
+  await expect(whatsappPage).toHaveURL('https://wa.me/15551234567');
+  await whatsappPage.close();
+
+  await page.getByLabel('Username, phone, or call link').fill('@meno_studio');
+  const telegramPopup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open Telegram' }).click();
+  const telegramPage = await telegramPopup;
+  await expect(telegramPage).toHaveURL('https://t.me/meno_studio');
+});
+
+test('call launchers open supported WhatsApp and Telegram call invites', async ({ page }) => {
+  await page.context().route('https://call.whatsapp.com/**', route => route.fulfill({ status: 200, body: 'WhatsApp call invite' }));
+  await page.context().route('https://t.me/call/**', route => route.fulfill({ status: 200, body: 'Telegram call invite' }));
+  await page.goto('/?setup=1');
+
+  const whatsappLink = 'https://call.whatsapp.com/video/meno-invite';
+  await page.getByLabel('Phone number or call link').fill(whatsappLink);
+  const whatsappPopup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open WhatsApp' }).click();
+  const whatsappPage = await whatsappPopup;
+  await expect(whatsappPage).toHaveURL(whatsappLink);
+  await whatsappPage.close();
+
+  const telegramLink = 'https://t.me/call/meno_invite';
+  await page.getByLabel('Username, phone, or call link').fill(telegramLink);
+  const telegramPopup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open Telegram' }).click();
+  const telegramPage = await telegramPopup;
+  await expect(telegramPage).toHaveURL(telegramLink);
+  await expect(page.getByRole('status')).toContainText('Opening your Telegram call link');
+});
+
+test('new user onboarding explains credits and offers free preview',async({page})=>{await page.goto('/');await expect(page.getByRole('dialog',{name:'Welcome to Meno'})).toBeVisible();await page.screenshot({path:test.info().outputPath('meno-onboarding.png'),fullPage:true});await page.getByRole('button',{name:'Make yourself at home'}).click();await expect(page.getByRole('heading',{name:'Find a look that feels like you.'})).toBeVisible();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.getByText('On Windows and macOS, use OBS Virtual Camera. Linux output is experimental and requires v4l2loopback.')).toBeVisible();await expect(page.getByText('The virtual-camera guide includes OBS setup and optional DroidCam instructions.')).toBeVisible();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.getByText('Indicative preview pricing. Payments are not enabled yet.')).toBeVisible();await page.getByRole('button',{name:'Try free preview',exact:true}).click();await expect(page.getByRole('dialog',{name:'Welcome to Meno'})).not.toBeVisible();});
 
 test('reference portrait, consent, capabilities and credit flow',async({page})=>{await page.goto('/');await page.getByLabel('Upload reference person photo').setInputFiles('tests/fixtures/reference.jpg');await expect(page.getByAltText('Your reference portrait')).toBeVisible();await page.getByRole('checkbox',{name:'This is my photo, or I have this person’s permission to use their likeness.'}).check();const remove = page.getByRole('button',{name:'Remove photo',exact:true});await remove.click();await expect(page.getByAltText('Your reference portrait')).not.toBeVisible();await page.getByRole('button',{name:'Undo removal'}).click();await expect(page.getByAltText('Your reference portrait')).toBeVisible();await expect(page.getByRole('checkbox',{name:'This is my photo, or I have this person’s permission to use their likeness.'})).toBeChecked();await page.getByRole('button',{name:'Remove photo',exact:true}).click();await expect(page.getByText('Photo removal complete.')).toBeVisible({timeout:7000});await expect(page.getByAltText('Your reference portrait')).not.toBeVisible();await page.getByRole('button',{name:'Background Edits',exact:true}).click();await expect(page.locator('#prompt')).toHaveValue(/Set the background/);await page.getByRole('button',{name:'Character swap',exact:true}).click();await expect(page.locator('#prompt')).toHaveValue(/Substitute the person/);await page.getByRole('button',{name:'Credits & licence',exact:true}).click();await expect(page.getByRole('heading',{name:'A little credit. A lot of possibility.'})).toBeVisible();await page.screenshot({path:test.info().outputPath('meno-credits.png'),fullPage:true});await page.getByRole('button',{name:'Create an account to buy credits'}).click();await expect(page.getByRole('heading',{name:'Make room for possibility.'})).toBeVisible();});
 
@@ -167,4 +272,36 @@ test('effect cards use a lightweight pointer spotlight and accessible selected s
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await anime.hover({ position: { x: 20, y: 20 } });
   await expect(anime).not.toHaveClass(/is-spotlit/);
+});
+
+test('camera permission errors explain how to restore access', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        enumerateDevices: async () => [],
+        getUserMedia: async () => { throw new DOMException('Permission denied', 'NotAllowedError'); },
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('.capability-live')).toHaveText('READY');
+  await expect(page.getByLabel('Camera input')).toContainText('No camera detected');
+  await page.getByRole('button', { name: 'Start camera', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Camera access is blocked');
+});
+
+test('missing camera reports a clear reconnect message', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        enumerateDevices: async () => [],
+        getUserMedia: async () => { throw new DOMException('No camera', 'NotFoundError'); },
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start camera', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('No camera was found');
 });

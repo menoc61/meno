@@ -1,11 +1,24 @@
 {
     "$schema": "../gen/schemas/desktop-schema.json",
     "identifier": "main-capability",
-    "description": "Local Meno studio window. No filesystem or shell access from the webview.",
+    "description": "Local Meno studio window. External URL access is limited to approved call and setup sites.",
     "windows": [
         "main"
     ],
     "permissions": [
-        "core:default"
+        "core:default",
+        {
+            "identifier": "opener:allow-open-url",
+            "allow": [
+                { "url": "https://wa.me/*" },
+                { "url": "https://call.whatsapp.com/*" },
+                { "url": "https://t.me/*" },
+                { "url": "https://telegram.me/*" },
+                { "url": "https://obsproject.com/*" },
+                { "url": "https://www.obsproject.com/*" },
+                { "url": "https://droidcam.app/*" },
+                { "url": "https://www.droidcam.app/*" }
+            ]
+        }
     ]
 }

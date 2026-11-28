@@ -98,7 +98,7 @@ impl Backend {
             .await?
             .error_for_status()?;
         let bytes = limited_body(r, 4096).await?;
-        Ok(serde_json_from_slice(&bytes)?)
+        serde_json_from_slice(&bytes)
     }
 }
 fn serde_json_from_slice(data: &[u8]) -> Result<Balance> {

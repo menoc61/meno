@@ -6,6 +6,7 @@ use std::{
     time::Duration,
 };
 use tauri::{Emitter, Manager, State};
+use tauri_plugin_global_shortcut::GlobalShortcutExt;
 struct AppState {
     cache: Arc<Mutex<Option<Cache>>>,
     output: Arc<Mutex<Option<Box<dyn VirtualCameraSink>>>>,
@@ -405,14 +406,22 @@ async fn open_browser(url: String) -> Result<(), String> {
 }
 fn main() {
     tauri::Builder::default()
+        .on_permission_request(|_, kind| match kind {
+            // These requests follow an explicit Start camera or Check microphone action.
+            // The operating system can still enforce its own privacy settings.
+            tauri::webview::PermissionKind::Camera
+            | tauri::webview::PermissionKind::Microphone => {
+                tauri::webview::PermissionResponse::Allow
+            }
+            _ => tauri::webview::PermissionResponse::Default,
+        })
         .manage(AppState {
             cache: Arc::new(Mutex::new(None)),
             output: Arc::new(Mutex::new(None)),
         })
+        .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_shortcuts(["Alt+M"])
-                .expect("valid shortcut")
                 .with_handler(|app, _, event| {
                     if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
                         let _ = app.emit("toggle-effect", ());
@@ -421,6 +430,9 @@ fn main() {
                 .build(),
         )
         .setup(|app| {
+            if let Err(error) = app.global_shortcut().register("Alt+M") {
+                eprintln!("Meno could not register the Alt+M shortcut: {error}");
+            }
             let handle = app.handle().clone();
             let cache = app.state::<AppState>().cache.clone();
             let path = app.path().app_local_data_dir()?.join("meno-cache.db");

@@ -153,6 +153,10 @@ async fn register(
         .await
         .map_err(internal)?;
     tx.commit().await.map_err(internal)?;
+    let welcome_http = s.http.clone();
+    tokio::spawn(async move {
+        crate::email::send_template_email(welcome_http, email, crate::email::EmailTemplate::Welcome).await;
+    });
     Ok(Json(
         auth::issue(id, &s.jwt_key, &s.redis)
             .await
@@ -232,19 +236,54 @@ async fn reserve(
     let user = authorize(&s, &h).await?;
     let result = ledger::reserve(&s.pool, user, idem(&h)?, &r)
         .await
-        .map_err(|e| match e.to_string().as_str() {
-            "insufficient credits" => {
-                ApiError(StatusCode::PAYMENT_REQUIRED, "insufficient credits")
-            }
-            "idempotency key conflicts with another request" => {
-                ApiError(StatusCode::CONFLICT, "idempotency conflict")
-            }
-            "unknown model" | "invalid idempotency key" | "duration must be 1..120 seconds" => {
-                ApiError(StatusCode::BAD_REQUEST, "invalid reservation")
-            }
-            _ => internal(e),
-        })?;
+        .map_err(reserve_error)?;
     Ok(Json(result))
+}
+
+fn reserve_error(error: ledger::ReserveError) -> ApiError {
+    use ledger::ReserveError as Reserve;
+    match error {
+        Reserve::InsufficientCredits => {
+            ApiError(StatusCode::PAYMENT_REQUIRED, "insufficient credits")
+        }
+        Reserve::IdempotencyConflict => ApiError(StatusCode::CONFLICT, "idempotency conflict"),
+        Reserve::AccountNotFound => ApiError(StatusCode::NOT_FOUND, "account not found"),
+        Reserve::InvalidIdempotencyKey
+        | Reserve::InvalidDuration
+        | Reserve::InvalidReservation
+        | Reserve::UnknownModel => ApiError(StatusCode::BAD_REQUEST, "invalid reservation"),
+        Reserve::Database(error) => internal(error),
+    }
+}
+
+#[cfg(test)]
+mod reservation_error_tests {
+    use super::{ledger::ReserveError, reserve_error};
+    use axum::http::StatusCode;
+
+    #[test]
+    fn maps_domain_failures_to_stable_http_statuses() {
+        assert_eq!(
+            reserve_error(ReserveError::InsufficientCredits).0,
+            StatusCode::PAYMENT_REQUIRED
+        );
+        assert_eq!(
+            reserve_error(ReserveError::IdempotencyConflict).0,
+            StatusCode::CONFLICT
+        );
+        assert_eq!(
+            reserve_error(ReserveError::AccountNotFound).0,
+            StatusCode::NOT_FOUND
+        );
+        for error in [
+            ReserveError::InvalidIdempotencyKey,
+            ReserveError::InvalidDuration,
+            ReserveError::InvalidReservation,
+            ReserveError::UnknownModel,
+        ] {
+            assert_eq!(reserve_error(error).0, StatusCode::BAD_REQUEST);
+        }
+    }
 }
 async fn get_reservation(
     State(s): State<AppState>,
@@ -482,17 +521,16 @@ async fn notchpay_webhook(
         .ok_or(ApiError(StatusCode::BAD_REQUEST, "missing payment status"))?;
     let event_key = format!("{payment_id}:{event_type}:{status}");
     let body_hash = hex::encode(sha2::Sha256::digest(&body));
-    payments::apply_notchpay_event(
-        &s.pool,
-        &event_key,
+    payments::apply_notchpay_event(&s.pool, payments::NotchPayEvent {
+        event_key: &event_key,
         event_type,
         payment_id,
         reference,
         amount,
         currency,
         status,
-        &body_hash,
-    )
+        payload_sha256: &body_hash,
+    })
     .await
     .map_err(internal)?;
     Ok(StatusCode::OK)
@@ -543,17 +581,16 @@ async fn notchpay_verify_return(
     };
     let event_key = format!("{payment_id}:{event_type}:{status}");
     let body_hash = hex::encode(sha2::Sha256::digest(serde_json::to_vec(&transaction).map_err(internal)?));
-    payments::apply_notchpay_event(
-        &s.pool,
-        &event_key,
+    payments::apply_notchpay_event(&s.pool, payments::NotchPayEvent {
+        event_key: &event_key,
         event_type,
         payment_id,
-        &request.reference,
+        reference: &request.reference,
         amount,
         currency,
         status,
-        &body_hash,
-    )
+        payload_sha256: &body_hash,
+    })
     .await
     .map_err(internal)?;
     Ok(Json(serde_json::json!({"status":status})))

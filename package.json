@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "tauri": "cd tauri-app && tauri",
+    "build:msi": "npm run tauri -- build --bundles msi",
     "desktop": "cd tauri-app && tauri dev",
     "broker": "cargo run -p meno-backend",
     "setup": "node scripts/setup.mjs",
@@ -30,6 +31,7 @@
     "@radix-ui/react-slot": "^1.5.0",
     "@tauri-apps/api": "^2.10.0",
     "@tauri-apps/plugin-global-shortcut": "^2.3.1",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-array": "^3.2.5",
@@ -40,6 +42,7 @@
     "motion": "^14.14.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {

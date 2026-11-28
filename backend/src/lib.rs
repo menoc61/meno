@@ -5,4 +5,5 @@ pub mod ledger;
 pub mod payments;
 pub mod operations;
 pub mod secrets;
+pub mod email;
 pub mod server;

@@ -107,23 +107,38 @@ fn idempotency_key(h: &HeaderMap) -> ApiResult<&str> {
     Ok(key)
 }
 
+/// Notification data committed with its source event.
+pub struct NotificationEvent<'a> {
+    pub recipient_id: Uuid,
+    pub event_key: &'a str,
+    pub event_type: &'a str,
+    pub title: &'a str,
+    pub body: &'a str,
+    pub source_type: &'a str,
+    pub source_id: Uuid,
+    pub details: serde_json::Value,
+}
+
 /// Store customer and per-admin inbox rows in the same transaction as the source event.
 pub async fn notify_in_tx(
     tx: &mut Transaction<'_, Postgres>,
-    customer: Uuid,
-    event_key: &str,
-    event_type: &str,
-    title: &str,
-    body: &str,
-    source_type: &str,
-    source_id: Uuid,
-    details: serde_json::Value,
+    event: NotificationEvent<'_>,
 ) -> anyhow::Result<()> {
+    let NotificationEvent {
+        recipient_id,
+        event_key,
+        event_type,
+        title,
+        body,
+        source_type,
+        source_id,
+        details,
+    } = event;
     if event_key.len() > 256 || event_type.len() > 64 || title.len() > 120 || body.len() > 500 {
         anyhow::bail!("notification exceeds allowed size")
     }
     sqlx::query("INSERT INTO notifications(id,recipient_id,event_key,event_type,title,body,source_type,source_id,details) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(recipient_id,event_key) DO NOTHING")
-        .bind(Uuid::new_v4()).bind(customer).bind(event_key).bind(event_type).bind(title)
+        .bind(Uuid::new_v4()).bind(recipient_id).bind(event_key).bind(event_type).bind(title)
         .bind(body).bind(source_type).bind(source_id).bind(&details)
         .execute(&mut **tx).await?;
     sqlx::query("INSERT INTO notifications(id,recipient_id,event_key,event_type,title,body,source_type,source_id,details) SELECT gen_random_uuid(),id,$1,$2,$3,$4,$5,$6,$7 FROM users WHERE role='admin' ON CONFLICT(recipient_id,event_key) DO NOTHING")
@@ -358,9 +373,16 @@ async fn report_session_failure(
     }
     let key = format!("client_failure:{}:{}", user, r.diagnostic_id);
     let mut tx = s.pool.begin().await.map_err(unavailable)?;
-    notify_in_tx(&mut tx,user,&key,"client_reported_failure","Session reported a problem",
-        "A client-reported session issue was recorded for follow-up. This report is diagnostic telemetry, not provider billing evidence.",
-        "session_diagnostic",r.diagnostic_id,serde_json::json!({"category":r.category,"source":"client_reported","billing_evidence":false}))
+    notify_in_tx(&mut tx, NotificationEvent {
+        recipient_id: user,
+        event_key: &key,
+        event_type: "client_reported_failure",
+        title: "Session reported a problem",
+        body: "A client-reported session issue was recorded for follow-up. This report is diagnostic telemetry, not provider billing evidence.",
+        source_type: "session_diagnostic",
+        source_id: r.diagnostic_id,
+        details: serde_json::json!({"category":r.category,"source":"client_reported","billing_evidence":false}),
+    })
         .await.map_err(unavailable)?;
     tx.commit().await.map_err(unavailable)?;
     Ok(StatusCode::NO_CONTENT)
@@ -623,17 +645,16 @@ async fn record_manual_payment(
     sqlx::query("INSERT INTO ledger_entries(user_id,event,available_delta,reserved_delta) VALUES($1,'purchase',$2,0)").bind(r.customer_id).bind(r.credits).execute(&mut *tx).await.map_err(unavailable)?;
     sqlx::query("INSERT INTO admin_audit(actor,target,action,reason,idempotency_key,request_hash) VALUES($1,$2,'manual_payment.recorded',$3,$4,$5)")
         .bind(actor).bind(r.customer_id).bind(&r.reason).bind(key).bind(hash).execute(&mut *tx).await.map_err(unavailable)?;
-    notify_in_tx(
-        &mut tx,
-        r.customer_id,
-        &format!("manual_payment:{purchase_id}"),
-        "payment_received",
-        "Manual payment recorded",
-        &format!("{} credits were added to your wallet.", r.credits),
-        "purchase",
-        purchase_id,
-        serde_json::json!({"currency":r.currency,"amount":r.amount,"method":r.method}),
-    )
+    notify_in_tx(&mut tx, NotificationEvent {
+        recipient_id: r.customer_id,
+        event_key: &format!("manual_payment:{purchase_id}"),
+        event_type: "payment_received",
+        title: "Manual payment recorded",
+        body: &format!("{} credits were added to your wallet.", r.credits),
+        source_type: "purchase",
+        source_id: purchase_id,
+        details: serde_json::json!({"currency":r.currency,"amount":r.amount,"method":r.method}),
+    })
     .await
     .map_err(unavailable)?;
     sqlx::query("SELECT pg_notify('wallet_changed',$1)")
@@ -770,20 +791,16 @@ async fn record_refund(
     sqlx::query("INSERT INTO ledger_entries(user_id,event,available_delta,reserved_delta) VALUES($1,'refund',$2,0)").bind(customer).bind(-r.credits).execute(&mut *tx).await.map_err(unavailable)?;
     sqlx::query("INSERT INTO admin_audit(actor,target,action,reason,idempotency_key,request_hash) VALUES($1,$2,'refund.recorded',$3,$4,$5)")
         .bind(actor).bind(customer).bind(&r.reason).bind(key).bind(hash).execute(&mut *tx).await.map_err(unavailable)?;
-    notify_in_tx(
-        &mut tx,
-        customer,
-        &format!("refund:{refund_id}"),
-        "refund_recorded",
-        "Refund recorded",
-        &format!(
-            "{} credits were removed after a completed refund.",
-            r.credits
-        ),
-        "refund",
-        refund_id,
-        serde_json::json!({"amount":r.amount,"currency":currency}),
-    )
+    notify_in_tx(&mut tx, NotificationEvent {
+        recipient_id: customer,
+        event_key: &format!("refund:{refund_id}"),
+        event_type: "refund_recorded",
+        title: "Refund recorded",
+        body: &format!("{} credits were removed after a completed refund.", r.credits),
+        source_type: "refund",
+        source_id: refund_id,
+        details: serde_json::json!({"amount":r.amount,"currency":currency}),
+    })
     .await
     .map_err(unavailable)?;
     sqlx::query("SELECT pg_notify('wallet_changed',$1)")

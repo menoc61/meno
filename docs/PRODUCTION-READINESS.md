@@ -1,15 +1,17 @@
 # État de préparation à la production
 
-Évaluation du 17 novembre 2026. **Décision actuelle : ne pas commercialiser cette version comme une caméra virtuelle multiplateforme terminée.** Le code livré constitue une base fonctionnelle d’évaluation, avec des contrôles vérifiés et des blocages explicites.
+État mis à jour le 27 novembre 2026. **Décision actuelle : ne pas commercialiser cette version comme une caméra virtuelle multiplateforme terminée.** Le code livré constitue une base fonctionnelle d’évaluation, avec des contrôles vérifiés et des blocages explicites.
+
+La vérification locale du 27 novembre confirme le build Vite, le build standalone Next.js, 24 scénarios Chromium studio/landing, les tests SEO, les 4 tests unitaires admin, le workspace Rust avec 17 tests, le contrôle de compilation Tauri Windows et la génération du MSI Windows. Ce MSI est non signé. Les tests média utilisent une caméra simulée : aucun appareil Camera/Image physique n’est connecté à la machine d’évaluation. Sur Windows et macOS, le guide OBS est le chemin de caméra virtuelle pris en charge aujourd’hui ; les pilotes natifs Meno ne sont pas implémentés.
 
 ## Ce qui est validé
 
 | Surface | Preuve | Portée |
 |---|---|---|
-| Studio et landing | Build TypeScript/Vite ; 7 scénarios Chromium | Caméra simulée, onboarding, consentement, référence, réglages, comparaison, mobile, clavier, mouvements réduits |
+| Studio et landing | Build TypeScript/Vite ; 24 scénarios Chromium | Caméra simulée, onboarding, consentement, référence, réglages persistants, appels/liaisons externes, comparaison, mobile, clavier, mouvements réduits |
 | Admin Next.js + shadcn | Build Next standalone ; 2 tests de session ; 3 scénarios navigateur | Auth/rôles/CSRF, cookies HttpOnly, clé chiffrée, tarifs/prompts persistants, crédits/audit, licence activable, suspension/restauration, mobile |
-| API/ledger Rust | 13 tests Rust dans le workspace | Pipeline HTTP simulé, validation, backpressure, épuisement crédit simulé ; chiffrement, sessions, autorisations, concurrence du portefeuille, idempotence et paiements signés |
-| Requêtes SQL | SQLx vérifié avec migrations ; métadonnées offline | Cinq migrations ; fonction transactionnelle de réservation |
+| API/ledger Rust | 17 tests Rust dans le workspace ; tests SQLx sur Postgres | Pipeline HTTP simulé, validation, backpressure, épuisement crédit simulé ; chiffrement, sessions, autorisations, concurrence du portefeuille, idempotence et paiements signés |
+| Requêtes SQL | SQLx vérifié avec migrations ; métadonnées offline | Neuf migrations ; fonction transactionnelle de réservation avec SQLSTATE métier |
 | Préparation locale | Configuration Compose validée ; secrets aléatoires ; packaging contrôlé | Pas une validation d’exploitation Docker complète |
 
 Les journaux de validation et captures d’interface sont conservés dans `verification/` et `screenshots/`. Les données des captures sont des fixtures. Aucun paiement réel ni appel vidéo fournisseur payant n’a été utilisé pour déclarer ces tests réussis.
@@ -23,9 +25,9 @@ Les journaux de validation et captures d’interface sont conservés dans `verif
 | Caméra Windows | Module renvoie explicitement une erreur non pris en charge | Composant natif signé, installation/désinstallation testées, matrice d’appels |
 | Caméra macOS | Camera Extension non incluse | Target native, IPC, provisioning, signature, approbation OS, notarisation et essais WKWebView |
 | Caméra Linux | Sink RGB24 + pont IPC implémentés | Essais réels v4l2loopback, formats, permissions, Secure Boot et Zoom/Meet/Teams/Discord/OBS |
-| Application Tauri | Source et CI multi-OS fournies ; compilation GUI non validée ici | Compilation et démarrage sur chaque OS ; keychain/SQLCipher, raccourci global, tray, caméra et reprise testés |
+| Application Tauri | Compilation Windows et build MSI vérifiés ; exécution avec matériel réel non vérifiée | Démarrage sur chaque OS ; keychain/SQLCipher, raccourci global, tray, caméra physique et reprise testés |
 | TLS et mises à jour | TLS standard vers les services externes ; pins et updater non provisionnés | Pins certifiés avec rotation/secours, canal HTTPS, clé publique updater, signatures vérifiées et tests de refus d’une fausse mise à jour |
-| Installateurs | Workflows et icônes fournis ; aucun binaire signé produit | MSI signé, DMG notarisé, AppImage/deb vérifiés ; droits de redistribution des composants |
+| Installateurs | MSI Windows généré, mais non signé ; aucune signature de production revendiquée | MSI signé, DMG notarisé, AppImage/deb vérifiés ; droits de redistribution des composants |
 | Licence commerciale | Enveloppes Ed25519 et sièges activables ; contrôle complet de session absent | Vérification avant accès cloud, renouvellement/révocation/version, politique hors ligne et récupération testées |
 | Paiements/clients | Checkout Stripe test et créditation webhook implémentés | Achat/refund/dispute réels de recette, fiscalité, remboursements et responsabilité des crédits non consommés |
 | Authentification publique | Argon2, JWT/refresh, contrôles de rôle et limites locales | Vérification email, récupération de compte, MFA admin, protections distribuées par IP et procédures de révocation |

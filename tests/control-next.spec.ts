@@ -3,15 +3,18 @@ import {execFileSync} from 'node:child_process';
 import {randomBytes,randomUUID} from 'node:crypto';
 
 test.skip(process.env.MENO_NEXT_INTEGRATION!=='1','Requires Next admin, Rust API, PostgreSQL and Redis');
-test.use({baseURL:'http://localhost:3001',viewport:{width:1440,height:1000},colorScheme:'light'});
+const apiOrigin=process.env.MENO_TEST_API_ORIGIN??'http://127.0.0.1:4318';
+const api=`${apiOrigin}/api/v1`;
+const adminOrigin=process.env.MENO_TEST_ADMIN_ORIGIN??'http://localhost:3001';
+test.use({baseURL:adminOrigin,viewport:{width:1440,height:1000},colorScheme:'light'});
 
 async function createAccount(request:APIRequestContext,admin:boolean){
   const email=`next-${randomUUID()}@test.local`,password=randomBytes(24).toString('hex');
-  const response=await request.post('http://127.0.0.1:4318/api/v1/auth/register',{data:{email,password}});
+  const response=await request.post(`${api}/auth/register`,{data:{email,password}});
   expect(response.ok()).toBeTruthy();
   const {access_token,refresh_token}=await response.json();
   if(admin)execFileSync('docker',['exec',process.env.MENO_TEST_DB_CONTAINER??'meno-postgres','psql','-U','postgres','-d',process.env.MENO_TEST_DB_NAME??'meno_runtime','-c',`UPDATE users SET role='admin' WHERE email='${email}'`],{stdio:'ignore'});
-  const me=await request.get('http://127.0.0.1:4318/api/v1/me',{headers:{Authorization:`Bearer ${access_token}`}});
+  const me=await request.get(`${api}/me`,{headers:{Authorization:`Bearer ${access_token}`}});
   const {id}=await me.json();
   return {id,email,password,access_token,refresh_token};
 }
@@ -19,7 +22,11 @@ async function login(page:Page,account:{email:string;password:string}){
   await page.goto('/login');
   await page.getByLabel('Work email').fill(account.email);
   await page.getByLabel('Password',{exact:true}).fill(account.password);
+  const response=page.waitForResponse(value=>value.url().endsWith('/api/auth/login')&&value.request().method()==='POST');
   await page.getByRole('button',{name:'Enter workspace'}).click();
+  const result=await response;
+  if(result.ok())await expect(page.getByRole('heading',{name:'A clear view of your business.'})).toBeVisible();
+  else await expect(page.locator('[data-slot=alert]')).toContainText('Administrator access required');
 }
 async function save(page:Page,button:string,index?:number){
   const response=page.waitForResponse(r=>r.url().includes('/api/control/')&&['PUT','POST'].includes(r.request().method()));
@@ -60,9 +67,9 @@ test('Next admin secures sessions and persists keys, prices, prompts, credits, l
   expect(sessionRows.some(row=>row.current)).toBe(true);
   expect(JSON.stringify(sessionRows)).not.toMatch(/access|refresh|meno_admin/i);
   const currentSession=sessionRows.find(row=>row.current)!;
-  expect((await page.request.post('/api/auth/sessions',{headers:{Origin:'http://localhost:3001'},data:{action:'revoke',id:currentSession.id}})).status()).toBe(400);
+  expect((await page.request.post('/api/auth/sessions',{headers:{Origin:adminOrigin},data:{action:'revoke',id:currentSession.id}})).status()).toBe(400);
   await expect(page.getByRole('figure',{name:'Credit activity for the past 30 days'})).toBeVisible();
-  const secondContext=await browser.newContext({baseURL:'http://localhost:3001'}),secondPage=await secondContext.newPage();
+  const secondContext=await browser.newContext({baseURL:adminOrigin}),secondPage=await secondContext.newPage();
   await login(secondPage,account);
   await expect(secondPage.getByRole('heading',{name:'A clear view of your business.'})).toBeVisible();
   await page.reload();
@@ -70,7 +77,7 @@ test('Next admin secures sessions and persists keys, prices, prompts, credits, l
   const secondSession=secondSessions.sessions.find((row:{current:boolean})=>row.current);
   expect(secondSession).toBeTruthy();
   const revokeOther=page.locator(`[data-session="${secondSession.id}"]`).getByRole('button',{name:/Sign out/});
-  await expect(revokeOther).toBeVisible();await revokeOther.click();
+  await expect(revokeOther).toBeVisible();const revokeResponse=page.waitForResponse(response=>response.url().endsWith('/api/auth/sessions')&&response.request().method()==='POST');await revokeOther.click();expect((await revokeResponse).status()).toBe(200);
   expect((await secondPage.request.get('/api/control/accounts')).status()).toBe(401);
   await secondContext.close();
   const cookie=(await page.context().cookies()).find(c=>c.name==='meno_admin');
@@ -125,18 +132,18 @@ test('Next admin secures sessions and persists keys, prices, prompts, credits, l
   await page.getByLabel('Reason for this change').fill('Grant test licence '+customer.email);await save(page,'Confirm change');
   await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByText('Studio',{exact:true})).toBeVisible();
   const customerHeaders={Authorization:`Bearer ${customer.access_token}`};
-  const activation=await request.post('http://127.0.0.1:4318/api/v1/licenses/activate',{headers:customerHeaders,data:{device_id:randomUUID(),device_name:'Integration test device'}});
+  const activation=await request.post(`${api}/licenses/activate`,{headers:customerHeaders,data:{device_id:randomUUID(),device_name:'Integration test device'}});
   expect(activation.status()).toBe(200);expect((await activation.json()).license).toMatch(/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/);
   await page.getByRole('button',{name:`Manage ${customer.email}`}).click();
   await page.getByLabel('Action',{exact:true}).selectOption('suspension');
   await page.getByLabel('Reason for this change').fill('Suspend test account '+customer.email);await save(page,'Confirm change');
   await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByText('Suspended',{exact:true})).toBeVisible();
-  expect((await request.get('http://127.0.0.1:4318/api/v1/balance',{headers:customerHeaders})).status()).toBe(403);
+  expect((await request.get(`${api}/balance`,{headers:customerHeaders})).status()).toBe(403);
   await page.getByRole('button',{name:`Manage ${customer.email}`}).click();
   await page.getByLabel('Action',{exact:true}).selectOption('suspension');
   await page.getByLabel('Reason for this change').fill('Restore test account '+customer.email);await save(page,'Confirm change');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  expect((await request.get('http://127.0.0.1:4318/api/v1/balance',{headers:customerHeaders})).status()).toBe(200);
+  expect((await request.get(`${api}/balance`,{headers:customerHeaders})).status()).toBe(200);
   await page.getByRole('link',{name:'Audit log',exact:true}).click();await expect(page.getByText(reason,{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Sign out'}).click();await expect(page).toHaveURL(/login/);
   expect((await page.request.get('/api/control/accounts')).status()).toBe(401);
@@ -158,11 +165,11 @@ test('admin finance records USD/XAF payments, idempotent grants, refunds and dur
   const admin=await createAccount(request,true),customer=await createAccount(request,false);
   await login(page,admin);
   const customerHeaders={Authorization:`Bearer ${customer.access_token}`};
-  const initial=await (await request.get('http://127.0.0.1:4318/api/v1/me',{headers:customerHeaders})).json();
+  const initial=await (await request.get(`${api}/me`,{headers:customerHeaders})).json();
   const financeBefore=await (await page.request.get('/api/control/finance')).json() as {revenue:{currency:string;gross:number;refunds:number}[]};
   const usdPayment={customer_id:customer.id,method:'card',currency:'usd',amount:1500,credits:500,reference:`card-${randomUUID()}`,verification_note:'Verified test receipt in fixture',reason:'Integration test card payment'};
   const paymentKey=randomUUID();
-  const postPayment=(data:typeof usdPayment,key=paymentKey)=>page.request.post('/api/control/manual-payments',{headers:{Origin:'http://localhost:3001','Idempotency-Key':key},data});
+  const postPayment=(data:typeof usdPayment,key=paymentKey)=>page.request.post('/api/control/manual-payments',{headers:{Origin:adminOrigin,'Idempotency-Key':key},data});
   const [first,concurrentRetry]=await Promise.all([postPayment(usdPayment),postPayment(usdPayment)]);
   expect(first.status()).toBe(204);expect(concurrentRetry.status()).toBe(204);
   const storedPayment=execFileSync('docker',['exec',process.env.MENO_TEST_DB_CONTAINER??'meno-postgres','psql','-U','postgres','-d',process.env.MENO_TEST_DB_NAME??'meno_runtime','-Atc',`SELECT concat_ws('|',p.user_id::text,p.amount_cents,p.currency,p.credits,m.external_reference,m.payment_method,m.verified_by::text,m.reason) FROM manual_payment_records m JOIN purchases p ON p.id=m.purchase_id WHERE m.external_reference='${usdPayment.reference}'`],{encoding:'utf8'}).trim();
@@ -173,7 +180,7 @@ test('admin finance records USD/XAF payments, idempotent grants, refunds and dur
 
   const xafPayment={customer_id:customer.id,method:'bank_transfer',currency:'xaf',amount:12000,credits:2500,reference:`bank-${randomUUID()}`,verification_note:'Matched incoming transfer in fixture',reason:'Integration test bank transfer'};
   expect((await postPayment(xafPayment,randomUUID())).status()).toBe(204);
-  const afterPayments=await (await request.get('http://127.0.0.1:4318/api/v1/me',{headers:customerHeaders})).json();
+  const afterPayments=await (await request.get(`${api}/me`,{headers:customerHeaders})).json();
   expect(afterPayments.balance.available).toBe(initial.balance.available+3000);
 
   const history=await (await page.request.get(`/api/control/accounts/${customer.id}/finance`)).json() as {activity:{id:string;event_type:string;reference:string|null;amount:number|null;currency:string|null;credits_delta:number|null}[]};
@@ -184,37 +191,37 @@ test('admin finance records USD/XAF payments, idempotent grants, refunds and dur
 
   const refund={amount:1500,credits:500,reference:`refund-${randomUUID()}`,verification_note:'Refund shown as completed in test fixture',reason:'Integration test refund'};
   const refundKey=randomUUID();
-  const postRefund=(data:typeof refund,key=refundKey)=>page.request.post(`/api/control/purchases/${usdPurchase.id}/refunds`,{headers:{Origin:'http://localhost:3001','Idempotency-Key':key},data});
+  const postRefund=(data:typeof refund,key=refundKey)=>page.request.post(`/api/control/purchases/${usdPurchase.id}/refunds`,{headers:{Origin:adminOrigin,'Idempotency-Key':key},data});
   const [refundRecorded,refundRetry]=await Promise.all([postRefund(refund),postRefund(refund)]);
   expect(refundRecorded.status()).toBe(204);expect(refundRetry.status()).toBe(204);
   expect((await postRefund({...refund,credits:400})).status()).toBe(409);
-  const duplicateRefundReference=await page.request.post(`/api/control/purchases/${xafPurchase.id}/refunds`,{headers:{Origin:'http://localhost:3001','Idempotency-Key':randomUUID()},data:{...refund,amount:1000,credits:100}});
+  const duplicateRefundReference=await page.request.post(`/api/control/purchases/${xafPurchase.id}/refunds`,{headers:{Origin:adminOrigin,'Idempotency-Key':randomUUID()},data:{...refund,amount:1000,credits:100}});
   expect(duplicateRefundReference.status()).toBe(409);
-  const afterRefund=await (await request.get('http://127.0.0.1:4318/api/v1/me',{headers:customerHeaders})).json();
+  const afterRefund=await (await request.get(`${api}/me`,{headers:customerHeaders})).json();
   expect(afterRefund.balance.available).toBe(initial.balance.available+2500);
   const exportDay=new Date().toISOString().slice(0,10);
 
-  const customerInbox=await (await request.get('http://127.0.0.1:4318/api/v1/me/notifications',{headers:customerHeaders})).json() as {notifications:{id:string;event_type:string;is_read:boolean}[]};
+  const customerInbox=await (await request.get(`${api}/me/notifications`,{headers:customerHeaders})).json() as {notifications:{id:string;event_type:string;is_read:boolean}[]};
   expect(customerInbox.notifications.filter(item=>item.event_type==='payment_received')).toHaveLength(2);
   const paymentNotice=customerInbox.notifications.find(item=>item.event_type==='payment_received')!;
   expect(customerInbox.notifications.some(item=>item.event_type==='refund_recorded')).toBe(true);
-  expect((await request.post(`http://127.0.0.1:4318/api/v1/me/notifications/${paymentNotice.id}/read`,{headers:customerHeaders})).status()).toBe(204);
-  await request.post('http://127.0.0.1:4318/api/v1/auth/logout',{data:{refresh_token:customer.refresh_token}});
-  const relogin=await request.post('http://127.0.0.1:4318/api/v1/auth/login',{data:{email:customer.email,password:customer.password}});
+  expect((await request.post(`${api}/me/notifications/${paymentNotice.id}/read`,{headers:customerHeaders})).status()).toBe(204);
+  await request.post(`${api}/auth/logout`,{data:{refresh_token:customer.refresh_token}});
+  const relogin=await request.post(`${api}/auth/login`,{data:{email:customer.email,password:customer.password}});
   expect(relogin.ok()).toBeTruthy();
   const reauthenticated={Authorization:`Bearer ${(await relogin.json()).access_token}`};
-  const persisted=await (await request.get('http://127.0.0.1:4318/api/v1/me/notifications',{headers:reauthenticated})).json();
+  const persisted=await (await request.get(`${api}/me/notifications`,{headers:reauthenticated})).json();
   expect(persisted.notifications.find((item:{id:string})=>item.id===paymentNotice.id).is_read).toBe(true);
-  const persistedActivity=await (await request.get('http://127.0.0.1:4318/api/v1/me/activity',{headers:reauthenticated})).json();
+  const persistedActivity=await (await request.get(`${api}/me/activity`,{headers:reauthenticated})).json();
   expect(persistedActivity.activity.some((item:{reference:string|null})=>item.reference===usdPayment.reference)).toBe(true);
   expect(persistedActivity.activity.some((item:{event_type:string;reference:string|null})=>item.event_type==='refund'&&item.reference===refund.reference)).toBe(true);
-  const customerStatement=await request.get(`http://127.0.0.1:4318/api/v1/me/activity/export?from=${exportDay}&to=${exportDay}`,{headers:reauthenticated});
+  const customerStatement=await request.get(`${api}/me/activity/export?from=${exportDay}&to=${exportDay}`,{headers:reauthenticated});
   expect(customerStatement.ok()).toBeTruthy();
   const statementRows=(await customerStatement.json()).records as {reference:string|null;event_type:string;amount:number|null;credits_delta:number|null}[];
   expect(statementRows.some(row=>row.reference===usdPayment.reference&&row.amount===1500&&row.credits_delta===500)).toBe(true);
   expect(statementRows.some(row=>row.reference===refund.reference&&row.event_type==='refund'&&row.amount===-1500&&row.credits_delta===-500)).toBe(true);
-  expect((await request.get('http://127.0.0.1:4318/api/v1/me/activity/export?from=2026-02-30&to=2026-02-30',{headers:reauthenticated})).status()).toBe(400);
-  expect((await request.get('http://127.0.0.1:4318/api/v1/me/activity/export?from=2025-01-01&to=2026-01-03',{headers:reauthenticated})).status()).toBe(400);
+  expect((await request.get(`${api}/me/activity/export?from=2026-02-30&to=2026-02-30`,{headers:reauthenticated})).status()).toBe(400);
+  expect((await request.get(`${api}/me/activity/export?from=2025-01-01&to=2026-01-03`,{headers:reauthenticated})).status()).toBe(400);
 
   const financeAfter=await (await page.request.get('/api/control/finance')).json() as {revenue:{currency:string;gross:number;refunds:number}[]};
   const total=(rows:typeof financeBefore.revenue,currency:string,field:'gross'|'refunds')=>rows.find(row=>row.currency===currency)?.[field]??0;

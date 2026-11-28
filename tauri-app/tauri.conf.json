@@ -21,7 +21,7 @@
             }
         ],
         "security": {
-            "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' asset: http://asset.localhost blob: data:; media-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost https://api.decart.ai wss://api.decart.ai https://*.livekit.cloud wss://*.livekit.cloud https://*.decart.ai wss://*.decart.ai; worker-src 'self' blob:; object-src 'none'; frame-src 'none'"
+            "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' asset: http://asset.localhost blob: data:; media-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:4318 http://localhost:4318 https://api.decart.ai wss://api.decart.ai https://*.livekit.cloud wss://*.livekit.cloud https://*.decart.ai wss://*.decart.ai; worker-src 'self' blob:; object-src 'none'; frame-src 'none'"
         }
     },
     "bundle": {
@@ -37,6 +37,12 @@
             "icons/icon.icns",
             "icons/icon.ico"
         ],
+        "windows": {
+            "nsis": {
+                "installMode": "currentUser",
+                "displayLanguageSelector": false
+            }
+        },
         "macOS": {
             "minimumSystemVersion": "13.0",
             "entitlements": "Entitlements.plist",

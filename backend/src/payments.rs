@@ -104,17 +104,16 @@ pub async fn apply_paid(
         .execute(&mut *tx)
         .await?;
         sqlx::query!("INSERT INTO ledger_entries(user_id,event,available_delta,reserved_delta) VALUES($1,'purchase',$2,0)",user,credits).execute(&mut *tx).await?;
-        crate::operations::notify_in_tx(
-            &mut tx,
-            user,
-            &format!("stripe-payment:{event_id}"),
-            "payment_received",
-            "Payment confirmed",
-            &format!("{} Meno credits were added to your wallet.", credits),
-            "purchase",
-            purchase_id,
-            serde_json::json!({"provider":"stripe_test","amount":amount,"currency":"usd"}),
-        )
+        crate::operations::notify_in_tx(&mut tx, crate::operations::NotificationEvent {
+            recipient_id: user,
+            event_key: &format!("stripe-payment:{event_id}"),
+            event_type: "payment_received",
+            title: "Payment confirmed",
+            body: &format!("{} Meno credits were added to your wallet.", credits),
+            source_type: "purchase",
+            source_id: purchase_id,
+            details: serde_json::json!({"provider":"stripe_test","amount":amount,"currency":"usd"}),
+        })
         .await?;
         sqlx::query!("SELECT pg_notify('wallet_changed',$1)", user.to_string())
             .execute(&mut *tx)
@@ -424,17 +423,28 @@ pub async fn verify_notchpay_reference(
     Ok(transaction.clone())
 }
 
-pub async fn apply_notchpay_event(
-    pool: &PgPool,
-    event_key: &str,
-    event_type: &str,
-    payment_id: &str,
-    reference: &str,
-    amount: i64,
-    currency: &str,
-    status: &str,
-    payload_sha256: &str,
-) -> Result<()> {
+pub struct NotchPayEvent<'a> {
+    pub event_key: &'a str,
+    pub event_type: &'a str,
+    pub payment_id: &'a str,
+    pub reference: &'a str,
+    pub amount: i64,
+    pub currency: &'a str,
+    pub status: &'a str,
+    pub payload_sha256: &'a str,
+}
+
+pub async fn apply_notchpay_event(pool: &PgPool, event: NotchPayEvent<'_>) -> Result<()> {
+    let NotchPayEvent {
+        event_key,
+        event_type,
+        payment_id,
+        reference,
+        amount,
+        currency,
+        status,
+        payload_sha256,
+    } = event;
     if event_key.is_empty()
         || event_key.len() > 512
         || event_type.len() > 128
@@ -509,17 +519,16 @@ pub async fn apply_notchpay_event(
                 .bind(user.to_string())
                 .execute(&mut *tx)
                 .await?;
-            crate::operations::notify_in_tx(
-                &mut tx,
-                user,
-                &format!("notchpay-payment:{event_key}"),
-                "payment_received",
-                "Payment confirmed",
-                &format!("{credits} Meno credits were added to your wallet."),
-                "purchase",
-                purchase_id,
-                serde_json::json!({"provider":"notchpay","amount":amount,"currency":"xaf"}),
-            )
+            crate::operations::notify_in_tx(&mut tx, crate::operations::NotificationEvent {
+                recipient_id: user,
+                event_key: &format!("notchpay-payment:{event_key}"),
+                event_type: "payment_received",
+                title: "Payment confirmed",
+                body: &format!("{credits} Meno credits were added to your wallet."),
+                source_type: "purchase",
+                source_id: purchase_id,
+                details: serde_json::json!({"provider":"notchpay","amount":amount,"currency":"xaf"}),
+            })
             .await?;
         }
         "failed" | "canceled" | "expired" if current != "paid" => {
@@ -532,12 +541,16 @@ pub async fn apply_notchpay_event(
             .await?
             .rows_affected();
             if changed == 1 {
-                crate::operations::notify_in_tx(
-                    &mut tx,user,&format!("notchpay-status:{event_key}"),"payment_failed",
-                    "Local payment did not complete",
-                    "No credits were added. Start a new checkout from your Meno wallet if you want to try again.",
-                    "purchase",purchase_id,serde_json::json!({"provider":"notchpay","status":status,"amount":amount,"currency":"xaf"})
-                ).await?;
+                crate::operations::notify_in_tx(&mut tx, crate::operations::NotificationEvent {
+                    recipient_id: user,
+                    event_key: &format!("notchpay-status:{event_key}"),
+                    event_type: "payment_failed",
+                    title: "Local payment did not complete",
+                    body: "No credits were added. Start a new checkout from your Meno wallet if you want to try again.",
+                    source_type: "purchase",
+                    source_id: purchase_id,
+                    details: serde_json::json!({"provider":"notchpay","status":status,"amount":amount,"currency":"xaf"}),
+                }).await?;
             }
         }
         _ => {}
@@ -545,6 +558,38 @@ pub async fn apply_notchpay_event(
     tx.commit().await?;
     Ok(())
 }
+
+pub(crate) struct TestCheckout {
+    pub key: String,
+    pub origin: String,
+}
+
+impl TestCheckout {
+    pub fn from_env() -> Option<Self> {
+        let key = std::env::var("STRIPE_SECRET_KEY").ok()?;
+        let webhook = std::env::var("STRIPE_WEBHOOK_SECRET").ok()?;
+        let origin = reqwest::Url::parse(&std::env::var("MENO_PUBLIC_ORIGIN").ok()?).ok()?;
+        if !key.starts_with("sk_test_")
+            || key.len() <= 8
+            || !webhook.starts_with("whsec_")
+            || webhook.len() <= 6
+            || origin.scheme() != "https"
+            || origin.host_str().is_none()
+            || !origin.username().is_empty()
+            || origin.password().is_some()
+            || origin.path() != "/"
+            || origin.query().is_some()
+            || origin.fragment().is_some()
+        {
+            return None;
+        }
+        Some(Self {
+            key,
+            origin: origin.origin().ascii_serialization(),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -574,35 +619,5 @@ mod tests {
         assert!(verify_signature(body, &header, "secret", 1000).is_ok());
         assert!(verify_signature(b"{}", &header, "secret", 1000).is_err());
         assert!(verify_signature(body, &header, "secret", 1301).is_err());
-    }
-}
-pub(crate) struct TestCheckout {
-    pub key: String,
-    pub origin: String,
-}
-
-impl TestCheckout {
-    pub fn from_env() -> Option<Self> {
-        let key = std::env::var("STRIPE_SECRET_KEY").ok()?;
-        let webhook = std::env::var("STRIPE_WEBHOOK_SECRET").ok()?;
-        let origin = reqwest::Url::parse(&std::env::var("MENO_PUBLIC_ORIGIN").ok()?).ok()?;
-        if !key.starts_with("sk_test_")
-            || key.len() <= 8
-            || !webhook.starts_with("whsec_")
-            || webhook.len() <= 6
-            || origin.scheme() != "https"
-            || origin.host_str().is_none()
-            || !origin.username().is_empty()
-            || origin.password().is_some()
-            || origin.path() != "/"
-            || origin.query().is_some()
-            || origin.fragment().is_some()
-        {
-            return None;
-        }
-        Some(Self {
-            key,
-            origin: origin.origin().ascii_serialization(),
-        })
     }
 }

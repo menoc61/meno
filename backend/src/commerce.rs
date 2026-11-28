@@ -323,7 +323,7 @@ async fn accounts(
     let rows = sqlx::query(
         r#"
         SELECT u.id,u.email,u.role,u.suspended,w.available,w.reserved,
-          e.active AS "license_active?",u.created_at::text AS "created_at!"
+          e.active AS license_active,u.created_at::text AS created_at
         FROM users u
         JOIN wallets w ON w.user_id=u.id
         LEFT JOIN entitlements e ON e.user_id=u.id
@@ -442,17 +442,16 @@ async fn adjust_credits(
     .map_err(error)?;
     sqlx::query!("INSERT INTO ledger_entries(user_id,event,available_delta,reserved_delta) VALUES($1,'admin_adjustment',$2,0)",target,r.delta).execute(&mut *tx).await.map_err(error)?;
     sqlx::query!("INSERT INTO admin_audit(actor,target,action,reason,idempotency_key,request_hash) VALUES($1,$2,'credits.adjust',$3,$4,$5)",actor,target,r.reason,key,hash).execute(&mut *tx).await.map_err(error)?;
-    crate::operations::notify_in_tx(
-        &mut tx,
-        target,
-        &format!("credit-adjustment:{key}"),
-        "credit_adjustment",
-        "Credit balance adjusted",
-        &format!("Your available balance changed by {} credits.", r.delta),
-        "credit_adjustment",
-        actor,
-        serde_json::json!({"credits_delta":r.delta}),
-    )
+    crate::operations::notify_in_tx(&mut tx, crate::operations::NotificationEvent {
+        recipient_id: target,
+        event_key: &format!("credit-adjustment:{key}"),
+        event_type: "credit_adjustment",
+        title: "Credit balance adjusted",
+        body: &format!("Your available balance changed by {} credits.", r.delta),
+        source_type: "credit_adjustment",
+        source_id: actor,
+        details: serde_json::json!({"credits_delta":r.delta}),
+    })
     .await
     .map_err(error)?;
     sqlx::query!("SELECT pg_notify('wallet_changed',$1)", target.to_string())

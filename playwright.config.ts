@@ -1,2 +1,13 @@
 import {defineConfig} from '@playwright/test';
-export default defineConfig({testDir:'./tests',workers:1,use:{launchOptions:{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE === 'playwright' ? undefined : process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? '/usr/bin/chromium',args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}}});
+const browserPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+
+export default defineConfig({
+  testDir: './tests',
+  workers: 1,
+  use: {
+    launchOptions: {
+      ...(browserPath && browserPath !== 'playwright' ? { executablePath: browserPath } : {}),
+      args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    },
+  },
+});

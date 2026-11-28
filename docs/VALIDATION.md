@@ -1,6 +1,17 @@
-# Validation · 20 November 2026
+# Validation · updated 27 November 2026
 
-## Latest verification · 20 November 2026
+## Latest verification · 27 November 2026
+
+- `npm run build` and `npm run admin:build` pass. Admin unit tests pass **4/4**; SEO output tests pass **2/2**.
+- The full HTTP + Next.js BFF Playwright integration run passes **32/32** scenarios on isolated PostgreSQL/Redis services. This includes 19 Studio, 6 landing, 4 admin/control and 3 payment scenarios. The standalone Studio and landing suites also pass **19/19** and **6/6** against the current production preview.
+- `cargo test --workspace --locked --offline --quiet` passes with SQLx test databases on the local Meno Postgres service and a disposable Redis service. This includes 17 Rust unit/integration cases; SQLx applies migrations 0001–0009. A separate disposable database probe verified reservation SQLSTATEs PZ001–PZ005.
+- The backend integration suite caught a 500 in the admin account list for customers without paid licences. The dynamic SQL alias now matches its row lookup; all five admin database tests pass.
+- `cargo check --manifest-path tauri-app/Cargo.toml`, `cargo clippy --workspace --all-targets --locked --offline`, and `cargo test --workspace --locked --offline --quiet` pass on Windows. The Rust suite has 17 passing cases. `npm run build:msi` produces `tauri-app/target/release/bundle/msi/Meno_0.1.0_x64_en-US.msi` (9,330,688 bytes, SHA-256 `A423433C37434CA305E62ED2DD84F4878C7D5CD631808BCC6EDDB4DBFED119EC`). The MSI is unsigned.
+- No physical camera device is present on the evaluation machine. Camera browser tests use simulated media. The Meno Windows virtual-camera driver remains unimplemented; Windows/macOS users must use the OBS Virtual Camera guide. OBS and DroidCam were not installed on this machine, and no real WhatsApp/Telegram call was placed.
+- The guide distinguishes DroidCam OBS Source (phone video into OBS) from the separate Windows DroidCam Virtual Output and camera driver, which the vendor lists as an option for WhatsApp Desktop compatibility. Installation is manual and requires user/OS approval.
+- The integration runner now allocates free loopback ports and passed while the normal containers occupied ports 1420, 3001 and 4318. Admin requests also avoid a duplicate `/me` authorization round trip; the Rust admin endpoints remain the authorization source. `cargo fmt --check` remains non-clean due formatting differences across backend modules.
+
+## Previous verification · 20 November 2026
 
 - `npm run build` passes for the current source revision after expanding the source-footage reel and adding Kokonut usage documentation. Vite emits non-fatal Zod annotation warnings and a 536 KB minified lazy LiveKit chunk (140.68 KB gzip).
 - `npx playwright test tests/landing.spec.ts tests/studio.spec.ts` passes **18/18** on the current source revision, including the six-video reel, user-initiated playback, mobile layout, reduced motion, live-label updates, photo straightening, hold-to-remove, prompt reveal and async studio feedback.

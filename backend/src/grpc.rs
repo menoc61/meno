@@ -1,3 +1,7 @@
+// Tonic's generated service traits require `tonic::Status`; keep its mandated
+// large error type at this RPC boundary instead of boxing it across the API.
+#![allow(clippy::result_large_err)]
+
 use crate::{auth, ledger, server::AppState};
 use std::pin::Pin;
 use tokio_stream::Stream;
@@ -52,6 +56,22 @@ fn map_balance(b: meno_shared::Balance) -> proto::Balance {
         version: b.version,
     }
 }
+
+fn reserve_error_status(error: ledger::ReserveError) -> Status {
+    use ledger::ReserveError as Reserve;
+
+    match error {
+        Reserve::InsufficientCredits => Status::resource_exhausted("insufficient credits"),
+        Reserve::IdempotencyConflict => Status::already_exists("idempotency conflict"),
+        Reserve::AccountNotFound => Status::not_found("account not found"),
+        Reserve::InvalidIdempotencyKey
+        | Reserve::InvalidDuration
+        | Reserve::InvalidReservation
+        | Reserve::UnknownModel => Status::invalid_argument("invalid reservation"),
+        Reserve::Database(_) => Status::internal("reservation unavailable"),
+    }
+}
+
 #[tonic::async_trait]
 impl proto::studio_server::Studio for Studio {
     async fn get_balance(
@@ -110,17 +130,42 @@ impl proto::studio_server::Studio for Studio {
             },
         )
         .await
-        .map_err(|e| {
-            if e.to_string() == "insufficient credits" {
-                Status::resource_exhausted("insufficient credits")
-            } else {
-                Status::failed_precondition("reservation failed")
-            }
-        })?;
+        .map_err(reserve_error_status)?;
         Ok(Response::new(proto::Reservation {
             id: reservation.id.to_string(),
             reserved: reservation.reserved,
             status: reservation.status,
         }))
+    }
+}
+
+#[cfg(test)]
+mod reservation_error_tests {
+    use super::reserve_error_status;
+    use crate::ledger::ReserveError;
+    use tonic::Code;
+
+    #[test]
+    fn maps_reservation_errors_to_specific_grpc_statuses() {
+        assert_eq!(
+            reserve_error_status(ReserveError::InsufficientCredits).code(),
+            Code::ResourceExhausted
+        );
+        assert_eq!(
+            reserve_error_status(ReserveError::IdempotencyConflict).code(),
+            Code::AlreadyExists
+        );
+        assert_eq!(
+            reserve_error_status(ReserveError::AccountNotFound).code(),
+            Code::NotFound
+        );
+        assert_eq!(
+            reserve_error_status(ReserveError::UnknownModel).code(),
+            Code::InvalidArgument
+        );
+        assert_eq!(
+            reserve_error_status(ReserveError::Database(sqlx::Error::RowNotFound)).code(),
+            Code::Internal
+        );
     }
 }

@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 
-const api = 'http://127.0.0.1:4318/api/v1';
+const api = `${process.env.MENO_TEST_API_ORIGIN ?? 'http://127.0.0.1:4318'}/api/v1`;
+const webOrigin = process.env.MENO_TEST_WEB_ORIGIN ?? 'http://localhost:1420';
 
 test('signed test webhook credits an account once and checkout stays disabled without Stripe credentials', async ({ request }) => {
   test.skip(process.env.MENO_NEXT_INTEGRATION !== '1', 'Requires the local integration stack');
@@ -76,7 +77,7 @@ test('checkout return routes show the appropriate result', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'light' });
   for (const [path, heading] of [['success', 'Checkout submitted.'], ['cancel', 'Checkout cancelled.']]) {
-    await page.goto(`http://localhost:1420/billing/${path}`);
+    await page.goto(`${webOrigin}/billing/${path}`);
     const title = page.getByRole('heading', { name: heading });
     await expect(title).toBeVisible();
     await expect(title).toHaveCSS('color', 'rgb(243, 247, 255)');
@@ -108,7 +109,7 @@ test('credit picker preserves the retry key and opens checkout after a transient
   });
   await context.route('https://checkout.stripe.com/**', route => route.fulfill({ body: 'Simulated Stripe checkout' }));
 
-  await page.goto('http://localhost:1420/?credits=1');
+  await page.goto(`${webOrigin}/?credits=1`);
   await expect(page.getByRole('button', { name: /Starter/ })).toContainText('$15.75');
   await page.getByRole('button', { name: 'Create an account to buy credits' }).click();
   await page.getByLabel('Email address').fill('buyer@test.local');

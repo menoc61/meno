@@ -47,6 +47,12 @@ npm run dev
 
 Local demo requests your webcam only after **Start camera**. It applies CSS color filters, not AI. Microphone access is intentionally off. Sample portrait and effect tiles are illustrations; they are not live model output.
 
+For calls, Meno can open WhatsApp contacts/call links and Telegram contacts/call invite links. Contact links open the conversation; start a one-to-one call inside WhatsApp or Telegram. Meno does not capture call audio. Settings can check microphone permission on request and immediately stops the test stream.
+
+Windows and macOS do not have a native Meno virtual-camera driver yet. To share Meno with a call app, install [OBS Studio](https://obsproject.com/download). On Windows, add Meno with **Window Capture**. On macOS, add **macOS Screen Capture** and grant OBS Screen Recording permission if prompted. Then click **Start Virtual Camera** in OBS and select **OBS Virtual Camera** in WhatsApp Desktop or Telegram Desktop video settings. If OBS does not show the start button, follow its [Virtual Camera troubleshooting guide](https://obsproject.com/kb/virtual-camera-troubleshooting). Choose the microphone in WhatsApp or Telegram; Meno and OBS Virtual Camera send video only. The optional [DroidCam OBS plugin](https://droidcam.app/obs/) and phone app bring phone video into OBS before OBS publishes the final scene.
+
+If WhatsApp Desktop does not list OBS Virtual Camera on Windows, Dev47's separate [DroidCam Virtual Output](https://obsproject.com/forum/resources/droidcam-virtual-output.1580/) plugin is an alternative. It requires both the OBS plugin and a separate signed Windows camera driver; it is optional, needs OS approval, and is distinct from the [DroidCam OBS source plugin](https://droidcam.app/obs/), which only brings a phone camera into OBS. Review the driver requirements before installing.
+
 To evaluate cloud processing: select **MenoSwap 1.0**, open Settings, enter a **short-lived Decart client token** in the evaluation session-token field, and start. The token is held only in memory. Never put a permanent Decart API key in that field. Image/prompt changes are applied with **Apply look**. Fast mode requests the SDK's higher-compute tier, described by Decart as 2× standard billing. Check current pricing in your Decart account.
 
 **Cloud video is transmitted directly from the webview to Decart using WebRTC/LiveKit.** No video passes through the Rust REST API. SDK telemetry is disabled and fonts/images are bundled locally. Decart service data handling remains governed by its policies. SDK error messages are not logged to prevent token leakage.
@@ -144,7 +150,7 @@ A modern **CoreMediaIO Camera Extension** is required, with its own native syste
 
 ### Windows
 
-Install MSVC Build Tools, Rust's MSVC toolchain, Node and WebView2 (Tauri can bootstrap WebView2). Build `.msi` on Windows. A single installer per OS/architecture is the goal; one binary cannot install on every OS. Native virtual output is still absent: choose a Windows 11 Media Foundation virtual camera component or a signed driver/DirectShow approach after validating required OS support. Any driver installer needs its own certificate, OS approval and narrowly scoped elevation.
+Install MSVC Build Tools, Rust's MSVC toolchain, Node and WebView2 (Tauri can bootstrap WebView2). Run `npm run build:msi` on Windows to build the installer at `tauri-app/target/release/bundle/msi/`. The MSI is unsigned unless Windows signing credentials are configured. A single installer per OS/architecture is the goal; one binary cannot install on every OS. Native virtual output is still absent: choose a Windows 11 Media Foundation virtual camera component or a signed driver/DirectShow approach after validating required OS support. Any driver installer needs its own certificate, OS approval and narrowly scoped elevation.
 
 ## Tests and measurements
 
@@ -168,7 +174,7 @@ npm run test:integration
 # UI-only alternative: start Vite, then npx playwright test (3 service tests skip).
 ```
 
-The test Chromium executable defaults to `/usr/bin/chromium`; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a path or `playwright` to use installed Playwright Chromium on other systems. Tests cover camera cleanup, UI state, prompt selection, no localStorage credential persistence, narrow-screen layout, slow mocked HTTP transforms, frame validation, payment exhaustion, concurrent credit reservations, idempotency conflicts, settlement/refund, webhook HMAC tampering/replay rejection and duplicate credits.
+The Playwright configuration uses its managed Chromium by default. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a system Chrome/Edge path when needed. The integration runner allocates free loopback ports for the API, admin, gRPC and studio preview; optional `MENO_TEST_API_PORT`, `MENO_TEST_ADMIN_PORT`, `MENO_TEST_GRPC_PORT` and `MENO_TEST_WEB_PORT` values can pin them. It can run alongside the normal development stack. Use a dedicated PostgreSQL test database and Redis service because scenarios create accounts and exercise payments. On Windows the runner detects installed Chrome or Edge when no browser path is supplied. Tests cover camera cleanup, UI state, prompt selection, no localStorage credential persistence, narrow-screen layout, slow mocked HTTP transforms, frame validation, payment exhaustion, concurrent credit reservations, idempotency conflicts, settlement/refund, webhook HMAC tampering/replay rejection and duplicate credits.
 
 See `docs/VALIDATION.md` for measurements and limitations. Measured RTT is never labelled model end-to-end latency. UI displays SDK glass-to-glass data only when present. Initial targets for validation: **≤250 ms steady-state glass-to-glass at model-native resolution**, **<2 seconds cold start to usable UI** on a recent desktop. These are engineering targets, not observed live service promises. Fast mode costs more and network RTT/model compute remain outside Meno's control.
 

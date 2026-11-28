@@ -192,3 +192,96 @@ html:has(.onboarding),html:has(.modal-backdrop){overflow:hidden;height:100%}body
 @keyframes meno-signal-float{50%{transform:translateY(-7px)}}@keyframes meno-signal-orbit{to{transform:rotate(360deg)}}@keyframes meno-signal-breathe{50%{transform:scale(.89)}}
 @media(max-width:620px){.onboarding-visual>.meno-signal{top:15px;left:15px;width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){.brand-mark{transition:none}.wordmark:hover .brand-mark,.wordmark:focus-within .brand-mark{transform:none;filter:none}.onboarding-visual>.meno-signal,.meno-signal .signal-orbit,.meno-signal .signal-core{animation:none}}
+
+/* Enhanced AuthForm v2 */
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:rgba(0,9,31,.06);border-radius:10px;margin-bottom:20px}
+.auth-tabs button{padding:9px 12px;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted,#64748b);transition:background .2s,color .2s,box-shadow .2s}
+.auth-tabs button.active{background:#005eff;color:#fff;box-shadow:0 4px 14px rgba(0,94,255,.28)}
+.password-field{position:relative;display:flex;align-items:center}
+.password-field input{width:100%;padding-right:38px}
+.password-toggle{position:absolute;right:10px;display:grid;place-items:center;color:var(--muted,#64748b);padding:4px}
+.password-toggle:hover{color:#005eff}
+.password-meter{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.password-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.password-bars span{height:4px;border-radius:2px;background:rgba(100,116,139,.25);transition:background .25s}
+.password-bars span.filled{background:#0d8cfd}
+.auth-footer-links{display:flex;justify-content:flex-end;margin-top:4px}
+
+@view-transition{navigation:auto}
+@keyframes meno-view-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes meno-view-exit{from{opacity:1}to{opacity:0}}
+::view-transition-new(.studio-route-enter),::view-transition-new(.admin-route-enter){animation:220ms cubic-bezier(.22,.61,.36,1) both meno-view-enter}
+::view-transition-old(.studio-route-exit),::view-transition-old(.admin-route-exit){animation:140ms ease-in both meno-view-exit}
+::view-transition-old(.studio-dialog-exit){animation:150ms ease-in both meno-view-exit}
+.capability-live.is-ready{color:#7786a0}
+.capability-live.is-ready>span{background:#65728a}
+.capability-live.is-live>span{animation:studio-live-ring 1.8s ease-out infinite}
+.preview-footer>div{display:flex;align-items:center;gap:7px;min-width:0}
+.preview-footer select{min-width:0;max-width:min(220px,55vw)}
+.camera-refresh{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border:1px solid #283a55;border-radius:5px;color:#849bbb;transition:color 160ms,border-color 160ms,transform 160ms}
+.camera-refresh:hover{color:#d8e8ff;border-color:#4b76ad;transform:rotate(20deg)}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(*),::view-transition-new(*),::view-transition-group(*){animation-duration:0s!important;animation-delay:0s!important}
+  .capability-live.is-live>span{animation:none}
+  .camera-refresh{transition:none}
+  .camera-refresh:hover{transform:none}
+}
+
+/* Settings are grouped by task so camera, privacy, and service controls stay easy to scan. */
+.studio-settings-dialog{width:min(680px,calc(100vw - 32px));max-height:min(88vh,900px);overflow:hidden;padding:28px 30px 22px}
+.settings-header{padding:0 40px 18px 0;border-bottom:1px solid var(--line)}
+.settings-brand{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-family:'Manrope Variable',sans-serif;font-size:16px;font-weight:750;letter-spacing:-.4px;margin-bottom:15px}
+.settings-brand img{object-fit:contain;animation:studio-brand-enter .4s cubic-bezier(.2,.8,.2,1) both}
+.settings-header .eyebrow{margin-bottom:7px}
+.settings-header h2{margin:0;color:var(--text);font-family:'Manrope Variable',sans-serif;font-size:25px;letter-spacing:-.7px}
+.settings-header>p{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
+.settings-scroll{max-height:min(60vh,620px);overflow:auto;padding:2px 5px 8px 0;overscroll-behavior:contain}
+.settings-section{margin-top:14px;padding:15px 16px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 82%,transparent);animation:settings-section-enter .3s cubic-bezier(.2,.8,.2,1) both}
+.settings-section:nth-child(2){animation-delay:25ms}.settings-section:nth-child(3){animation-delay:50ms}.settings-section:nth-child(4){animation-delay:75ms}.settings-section:nth-child(5){animation-delay:100ms}.settings-section:nth-child(6){animation-delay:125ms}
+.settings-section-heading{display:flex;align-items:flex-start;gap:10px;color:#80b4ff;margin-bottom:13px}
+.settings-section-heading>svg{flex:none;margin-top:1px}
+.settings-section-heading h3{margin:0;color:var(--text);font-size:12px;font-weight:650}
+.settings-section-heading p{margin:5px 0 0;color:var(--muted);font-size:9px;line-height:1.6}
+.settings-section .studio-appearance>span{display:none}
+.settings-section .field{margin:10px 0;color:var(--sub);font-size:10px}
+.settings-section .field input,.settings-section .field select{width:100%;height:38px;margin-top:7px;padding:0 11px;border:1px solid #2b3b53;border-radius:6px;background:#0d1523;color:var(--text);font-size:11px}
+.settings-camera-control{display:flex;align-items:center;gap:7px}.settings-camera-control select{min-width:0;flex:1}
+.settings-switch{width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 2px 2px;text-align:left;border-top:1px solid #ffffff0d}
+.settings-switch>span:first-child{display:grid;gap:4px}.settings-switch strong,.settings-mic-row strong{color:var(--sub);font-size:10px;font-weight:600}.settings-switch small,.settings-mic-row small{color:var(--muted);font-size:9px;line-height:1.5}
+.settings-switch-track{width:34px;height:19px;padding:2px;border:1px solid #34445d;border-radius:99px;background:#182235;transition:background .2s,border-color .2s;flex:none}
+.settings-switch-track>span{display:block;width:13px;height:13px;border-radius:50%;background:#8593a8;transition:transform .2s,background .2s}
+.settings-switch-track.enabled{background:#2863bd;border-color:#3982e6}.settings-switch-track.enabled>span{transform:translateX(15px);background:white}
+.settings-mic-row{display:flex;align-items:center;justify-content:space-between;gap:14px}.settings-mic-row>span{display:grid;gap:4px}.settings-mic-row .button{flex:none;min-height:34px;padding:0 10px;font-size:9px}
+.settings-inline-status{margin:10px 0 0;padding:9px 10px;border-radius:6px;background:#10203a;color:#9fc5fa;font-size:9px;line-height:1.6}
+.settings-privacy .settings-section-heading{margin-bottom:12px}
+.settings-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.settings-status-grid>span{display:grid;gap:5px;padding:9px;border-radius:6px;background:#0c1523}
+.settings-status-grid small{color:var(--muted);font-size:8px}.settings-status-grid strong{color:var(--sub);font-size:9px;font-weight:600}
+.settings-key-actions{display:flex;align-items:center;gap:14px;margin-top:10px}.settings-key-actions .button{min-height:34px;padding:0 11px;font-size:9px}
+.settings-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.settings-footer>span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px}.settings-footer>span svg{color:#5bc99d}
+@keyframes settings-section-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.call-launcher{margin-top:16px;padding:15px;border:1px solid #293950;border-radius:9px;background:linear-gradient(145deg,#111d30,#0d1522)}
+.call-launcher-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:#80b4ff}
+.call-launcher-heading>div{display:grid;gap:4px}.call-launcher-heading h3{margin:0;color:var(--text);font-size:12px;font-weight:650}
+.call-launcher-eyebrow{font-size:8px;letter-spacing:1.25px;color:#7d9dc4;font-weight:700}
+.call-launcher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.call-app-card{min-width:0;padding:11px;border:1px solid #2b3c55;border-radius:7px;background:#0c1421;transition:border-color .2s,transform .2s,background .2s}
+.call-app-card:hover{border-color:#3d5c83;background:#0f1929;transform:translateY(-1px)}
+.call-app-title{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#83b3ff}.call-app-title strong{font-size:10px;color:var(--text)}
+.call-app-card label{display:block;margin-bottom:5px;color:var(--muted);font-size:8px}
+.call-app-card input{width:100%;height:32px;padding:0 8px;border:1px solid #29384f;border-radius:5px;outline:none;background:#0a101c;color:var(--text);font-size:9px}
+.call-app-card input:focus{border-color:#4b88d8;box-shadow:0 0 0 2px #3974ba22}
+.call-app-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:32px;margin-top:8px;border:1px solid #2d5e53;border-radius:5px;background:#10241f;color:#b3f0d7;font-size:9px;font-weight:600;transition:background .18s,border-color .18s,transform .18s}
+.telegram-card .call-app-button{border-color:#315278;background:#102033;color:#c2ddfc}
+.call-app-button:disabled{opacity:.45;cursor:not-allowed}.call-app-button:not(:disabled):hover{transform:translateY(-1px);background:#17372d}.telegram-card .call-app-button:not(:disabled):hover{background:#172f49}
+.call-launcher-note{margin:10px 1px 0;color:var(--muted);font-size:8px;line-height:1.65}
+
+.obs-guide{margin:16px 0;padding:15px;border:1px solid #2b3e58;border-radius:8px;background:#101a29}
+.obs-guide-intro h3{margin:0;color:var(--text);font-size:12px}.obs-guide-intro p,.obs-steps p,.droidcam-note p,.obs-audio-note{color:var(--muted);font-size:9px;line-height:1.7}
+.obs-steps{display:grid;gap:10px;margin:13px 0 0;padding-left:20px}.obs-steps li{padding-left:3px;color:#78aaff}.obs-steps li>strong{color:var(--sub);font-size:10px}.obs-steps p{margin:4px 0 7px}.obs-steps .button{min-height:32px;padding:0 10px;font-size:9px}
+.droidcam-note{margin-top:13px;padding:11px;border:1px solid #29394d;border-radius:6px;background:#0c1421}.droidcam-note>strong{color:var(--sub);font-size:9px}.droidcam-note p{margin:5px 0}.droidcam-note .text-button{display:flex;align-items:center;gap:5px;max-width:100%;margin:6px 0 0;text-align:left;color:#91bcf5;font-size:9px}.droidcam-install-steps{margin:8px 0;padding-left:19px}.droidcam-install-steps li{padding:4px 0 4px 3px}
+.obs-audio-note{margin:12px 0 0;padding-top:11px;border-top:1px solid #ffffff12}.obs-audio-note b{color:#aebdd2}
+@media(max-width:620px){.studio-settings-dialog{width:calc(100vw - 20px);max-height:92vh;padding:22px 18px 16px}.settings-scroll{max-height:63vh}.settings-mic-row{align-items:flex-start;flex-direction:column}.settings-status-grid{grid-template-columns:1fr}.call-launcher-grid{grid-template-columns:1fr}.call-launcher{padding:12px}.settings-footer>span{max-width:55%}}
+@media(prefers-reduced-motion:reduce){.settings-section,.settings-brand img,.call-app-card,.call-app-button,.settings-switch-track,.settings-switch-track>span{animation:none;transition:none}.call-app-card:hover,.call-app-button:not(:disabled):hover{transform:none}}

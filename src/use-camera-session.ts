@@ -23,11 +23,32 @@ function stopTracks(stream?: MediaStream) {
 }
 
 async function listCameras() {
+  if (!navigator.mediaDevices?.enumerateDevices) return null;
   try {
     return (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
   } catch {
     return null;
   }
+}
+
+function cameraAccessMessage(error: unknown) {
+  const name = error instanceof DOMException ? error.name : '';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+    return 'Camera access is blocked. Allow camera access for Meno in your app or browser settings, then try again.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return 'No camera was found. Connect or enable a webcam, then refresh the camera list.';
+  }
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return 'The camera is busy or unavailable. Close other apps using it, then try again.';
+  }
+  if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+    return 'That camera is no longer available. Choose another camera or reconnect it.';
+  }
+  if (name === 'SecurityError') {
+    return 'Camera access is blocked by this app’s security settings.';
+  }
+  return error instanceof Error ? error.message : 'Could not start camera.';
 }
 
 export function useCameraSession(onStop: () => void, onError: (message: string) => void) {
@@ -36,7 +57,7 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
   const current = useRef<Capture | null>(null);
   const [startupStep, setStartupStep] = useState(0);
   const [state, setState] = useState('idle');
-  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[] | null>(null);
   const [bypass, setBypass] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [quality, setQuality] = useState<{
@@ -67,12 +88,25 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
   }, [onStop]);
 
   useEffect(() => () => stop(), [stop]);
+  const refreshCameras = useCallback(async () => {
+    const devices = await listCameras();
+    setCameras(devices);
+  }, []);
+
   useEffect(() => {
     let mounted = true;
-    void listCameras().then(devices => {
-      if (mounted && devices) setCameras(devices);
-    });
-    return () => { mounted = false; };
+    const mediaDevices = navigator.mediaDevices;
+    const refresh = () => {
+      void listCameras().then(devices => {
+        if (mounted) setCameras(devices);
+      });
+    };
+    refresh();
+    mediaDevices?.addEventListener?.('devicechange', refresh);
+    return () => {
+      mounted = false;
+      mediaDevices?.removeEventListener?.('devicechange', refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -97,15 +131,18 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
       const model = cloud
         ? (await import('@decartai/sdk')).models.realtime('lucy-2.6')
         : { width: 1280, height: 720, fps: 30 };
+      const targetFps = typeof model.fps === 'number'
+        ? model.fps
+        : model.fps.ideal ?? model.fps.max ?? 30;
       if (signal.aborted) return;
-      if (!navigator.mediaDevices) throw new Error('Camera access requires HTTPS or localhost.');
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires a secure app window, HTTPS, or localhost.');
       const input = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
           ...(camera ? { deviceId: { exact: camera } } : {}),
           width: { ideal: model.width },
           height: { ideal: model.height },
-          frameRate: model.fps,
+          frameRate: { ideal: targetFps, max: Math.max(30, targetFps) },
         },
       });
       if (signal.aborted) {
@@ -118,7 +155,13 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
 
       const devices = await listCameras();
       if (signal.aborted) return;
-      if (devices) setCameras(devices);
+      setCameras(devices);
+      input.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (signal.aborted) return;
+        reportFailure('camera_access');
+        stop();
+        onError('The camera disconnected. Reconnect it and start a new session.');
+      }, { once: true });
       if (!cloud) {
         if (output.current) output.current.srcObject = input;
         setState('demo');
@@ -159,7 +202,7 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
       stop();
       onError(cloud
         ? 'Could not start MenoSwap. Check your connection and session access, then try again.'
-        : error instanceof Error ? error.message : 'Could not start camera.');
+        : cameraAccessMessage(error));
     }
   }
 
@@ -174,7 +217,7 @@ export function useCameraSession(onStop: () => void, onError: (message: string) 
 
   return {
     local, output, cameras, seconds, quality, state, startupStep, active, running: state !== 'idle', bypass,
-    start, stop, toggleBypass,
+    start, stop, toggleBypass, refreshCameras,
     update: (prompt: string, image: File | undefined, enhance: boolean) =>
       current.current?.session?.update(prompt, image, enhance),
   };
