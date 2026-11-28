@@ -30,11 +30,17 @@ export default function StudioSetupGuide(props: Props) {
   const isMac = props.driver?.platform === 'macOS';
   const isLinux = props.driver?.platform === 'Linux';
 
+  const guidance = isWindows
+    ? 'Meno does not register its own Windows camera device yet. For WhatsApp/Telegram calls, use OBS Virtual Camera or DroidCam Video as the bridge: capture Meno in OBS, start the virtual camera, then select that camera in your call app.'
+    : isMac
+      ? 'Meno does not register its own macOS camera device yet. Use OBS Virtual Camera as the bridge and select it in your call app.'
+      : props.driver?.guidance || (desktop ? 'Virtual camera support could not be checked. Restart the app and try again.' : 'The browser preview uses your selected webcam directly. Virtual camera output requires a desktop app.');
+
   return <StudioDialog close={props.close} labelledBy="guide-title" className="studio-setup-dialog">
     <button className="modal-close" aria-label="Close setup" onClick={props.close}><X size={19} /></button>
     <div className="eyebrow">TAKE MENO TO YOUR NEXT CALL</div>
-    <h2 id="guide-title">Virtual camera setup</h2>
-    <div className="setup-warning"><Monitor size={22} /><div><strong>{props.driver ? `${props.driver.platform} virtual camera status` : desktop ? 'Checking virtual camera support…' : 'Virtual camera setup'}</strong><p>{props.driver?.guidance || (desktop ? 'Virtual camera support could not be checked. Restart the app and try again.' : 'The browser preview uses your selected webcam directly. Virtual camera output requires a desktop app.')}</p></div></div>
+    <h2 id="guide-title">Use Meno in WhatsApp &amp; Telegram calls</h2>
+    <div className="setup-warning"><Monitor size={22} /><div><strong>{props.driver ? `${props.driver.platform} camera status` : desktop ? 'Checking virtual camera support…' : 'Virtual camera setup'}</strong><p>{guidance}</p></div></div>
 
     {isLinux && <ol className="steps"><li><strong>Start a Meno session</strong><p>Allow camera access when the operating system asks. The webcam preview works separately from virtual camera output.</p></li><li><strong>Enable the experimental Linux output</strong><p>With v4l2loopback configured, enable Meno Virtual Camera below, then choose it in Zoom, Meet, Teams, Discord, OBS, or a supported call app.</p></li></ol>}
 
@@ -51,6 +57,7 @@ export default function StudioSetupGuide(props: Props) {
     </div>
 
     {isLinux && desktop && <><label className="field" htmlFor="linux-output-device">Linux output device<input id="linux-output-device" value={props.device} onChange={event => props.onDeviceChange(event.target.value)} placeholder="/dev/video10" /></label><button className="button apply" disabled={!props.driver?.available} onClick={props.onToggleVirtual}>{props.virtualActive ? 'Stop virtual output' : props.driver?.available ? 'Enable Linux virtual output' : 'Linux camera module unavailable'}<Video size={15} /></button></>}
+    {isWindows && desktop && props.driver?.available && <button className="button apply" onClick={props.onToggleVirtual}>{props.virtualActive ? 'Stop Meno Camera' : 'Enable Meno Camera'}<Video size={15} /></button>}
     {linkError && <p className="settings-inline-status" role="status">{linkError}</p>}
     <button className="button apply" onClick={props.close}>Got it<Check size={15} /></button>
   </StudioDialog>;

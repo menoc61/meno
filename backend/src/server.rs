@@ -606,7 +606,7 @@ async fn local_token(
             "local token broker disabled",
         ));
     }
-    if h.get("origin").and_then(|h| h.to_str().ok()) != Some("http://localhost:1420") {
+    if h.get("origin").and_then(|h| h.to_str().ok()) != Some("http://localhost:4173") {
         return Err(ApiError(StatusCode::FORBIDDEN, "origin denied"));
     }
     if !auth::rate_limit(&s.redis, "local-token", 4)
@@ -621,7 +621,7 @@ async fn local_token(
             "video service is not configured",
         )
     })?;
-    let response=s.http.post("https://api.decart.ai/v1/client/tokens").header("X-API-KEY",key).json(&serde_json::json!({"expiresIn":60,"allowedModels":["lucy-2.6"],"allowedOrigins":["http://localhost:1420"],"constraints":{"realtime":{"maxSessionDuration":120}}})).send().await.map_err(internal)?.error_for_status().map_err(internal)?;
+    let response=s.http.post("https://api.decart.ai/v1/client/tokens").header("X-API-KEY",key).json(&serde_json::json!({"expiresIn":60,"allowedModels":["lucy-2.6"],"allowedOrigins":["http://localhost:4173"],"constraints":{"realtime":{"maxSessionDuration":120}}})).send().await.map_err(internal)?.error_for_status().map_err(internal)?;
     let token: serde_json::Value = response.json().await.map_err(internal)?;
     Ok(Json(
         serde_json::json!({"apiKey":token["apiKey"],"expiresAt":token["expiresAt"]}),

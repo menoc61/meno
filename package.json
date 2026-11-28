@@ -7,6 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
+    "preview:first-look": "npm --prefix marketing/first-look run start",
     "tauri": "cd tauri-app && tauri",
     "build:msi": "npm run tauri -- build --bundles msi",
     "desktop": "cd tauri-app && tauri dev",

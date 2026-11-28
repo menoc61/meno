@@ -9,7 +9,7 @@ const db=new DatabaseSync(process.env.DATABASE_FILE||'data/launch.sqlite');
 db.exec(readFileSync('drizzle/0000_interest.sql','utf8'));
 db.exec(readFileSync('drizzle/0001_contact.sql','utf8'));
 const env={TURNSTILE_SITE_KEY:process.env.TURNSTILE_SITE_KEY,TURNSTILE_SECRET_KEY:process.env.TURNSTILE_SECRET_KEY,DB:{prepare(sql){return {bind(...args){const run=()=>db.prepare(sql).run(...args);run.run=run;return run}}},batch(statements){db.exec('BEGIN');try{for(const run of statements)run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}}};
-const port=Number(process.env.PORT||4173);
+const port=Number(process.env.PORT||4174);
 const origin=process.env.PUBLIC_ORIGIN||'http://localhost:'+port;
 createServer(async(req,res)=>{
  try{

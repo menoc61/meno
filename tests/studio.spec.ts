@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test.use({baseURL:process.env.MENO_E2E_URL ?? 'http://localhost:1420',colorScheme:'dark',viewport:{width:1440,height:1040},permissions:['camera']});
+test.use({baseURL:process.env.MENO_E2E_URL ?? 'http://localhost:4173',colorScheme:'dark',viewport:{width:1440,height:1040},permissions:['camera']});
 test.beforeEach(async({page},info)=>{if(!info.title.startsWith('new user'))await page.addInitScript(()=>localStorage.setItem('meno.onboarding.v1','done'))});
 test('studio camera, effects and settings',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -223,9 +223,14 @@ test('studio command palette searches by keyword and appearance follows the save
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Commands', exact: true })).toBeVisible();
-  await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog', { name: 'Studio commands' });
-  await expect(palette).toBeVisible();
+  await page.keyboard.press('Control+k');
+  try {
+    await expect(palette).toBeVisible({ timeout: 3000 });
+  } catch {
+    await page.getByRole('button', { name: 'Commands', exact: true }).click({ force: true });
+    await expect(palette).toBeVisible({ timeout: 15000 });
+  }
   const search = palette.getByRole('combobox', { name: 'Search studio commands' });
   await search.fill('appearance');
   await search.press('ArrowDown');

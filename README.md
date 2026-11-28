@@ -4,7 +4,7 @@
 
 Visual preview: https://meno-studio-by-menocorp.sunnymedal.chatgpt.site
 
-Studio preview: append `/studio/`. The hosted preview is static: Rust services, credentials, accounts and payments run locally. The functional admin is the separate Next.js app at `http://localhost:3001`, not the hosted Site.
+Hosted studio app: append `/studio/` to the hosted preview. The hosted preview is static: Rust services, credentials, accounts and payments run locally. The functional admin is the separate Next.js app at `http://localhost:3001`, not the hosted Site. For local run commands, see [Local apps](#local-apps).
 
 A reference-photo-first creative studio, a marketing website, Meno Control, and a Rust backend. **This is a development build, not a finished signed virtual camera product.**
 
@@ -42,7 +42,7 @@ Requires Node 24 LTS for build tooling, the Next.js admin and web preview. The b
 ```sh
 npm ci
 npm run dev
-# http://localhost:1420
+# http://localhost:4173
 ```
 
 Local demo requests your webcam only after **Start camera**. It applies CSS color filters, not AI. Microphone access is intentionally off. Sample portrait and effect tiles are illustrations; they are not live model output.
@@ -56,6 +56,15 @@ If WhatsApp Desktop does not list OBS Virtual Camera on Windows, Dev47's separat
 To evaluate cloud processing: select **MenoSwap 1.0**, open Settings, enter a **short-lived Decart client token** in the evaluation session-token field, and start. The token is held only in memory. Never put a permanent Decart API key in that field. Image/prompt changes are applied with **Apply look**. Fast mode requests the SDK's higher-compute tier, described by Decart as 2× standard billing. Check current pricing in your Decart account.
 
 **Cloud video is transmitted directly from the webview to Decart using WebRTC/LiveKit.** No video passes through the Rust REST API. SDK telemetry is disabled and fonts/images are bundled locally. Decart service data handling remains governed by its policies. SDK error messages are not logged to prevent token leakage.
+
+## Local apps
+
+| App | Command | URL |
+|---|---|---|
+| Studio (main app) | `npm run dev` | http://localhost:4173 |
+| First-look marketing site | `npm run preview:first-look` | http://localhost:4174 |
+
+`npm run preview` serves the built studio app on http://localhost:4175 (use after `npm run build`).
 
 ## Run the Rust backend
 
@@ -82,7 +91,7 @@ read -rs DECART_API_KEY; export DECART_API_KEY
 cargo run -p meno-backend
 ```
 
-The broker accepts only the Vite origin `http://localhost:1420`, caps minting at four per minute, and mints 60-second Lucy-only tokens with a 120-second maximum session duration. It is a **personal development broker**, not a hosted multi-user authorization service. Vite proxies `/api` to Rust. Desktop development can instead mint through Rust after a permanent key is saved in the OS keychain. Release desktop minting is blocked pending certificate pin provisioning; temporary client tokens remain usable for evaluation.
+The broker accepts only the Vite origin `http://localhost:4173`, caps minting at four per minute, and mints 60-second Lucy-only tokens with a 120-second maximum session duration. It is a **personal development broker**, not a hosted multi-user authorization service. Vite proxies `/api` to Rust. Desktop development can instead mint through Rust after a permanent key is saved in the OS keychain. Release desktop minting is blocked pending certificate pin provisioning; temporary client tokens remain usable for evaluation.
 
 ### Backend API
 

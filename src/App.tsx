@@ -124,16 +124,17 @@ export default function App() {
   useEffect(() => { let disposed = false; const removes: (() => void)[] = []; if (desktop) { import('@tauri-apps/api/event').then(async ({ listen }) => { for (const event of ['toggle-session', 'toggle-effect']) { const remove = await listen(event, () => { if (event === 'toggle-effect') void actions.current.toggleBypass(); else if (actions.current.running) actions.current.stop(); else void actions.current.start(); }); if (disposed) remove(); else removes.push(remove); } }); } return () => { disposed = true; removes.forEach(r => r()) }; }, []);
   async function enableVirtual() {
     if (virtualOpening.current) return;
-    if (driver?.platform !== 'Linux') {
-      setError('Virtual camera output is currently available only through the experimental Linux bridge.');
+    if (virtualActive) {
+      stopVirtual();
       return;
     }
     if (!output.current || !active) {
       setError('Start a camera session first.');
       return;
     }
-    if (virtualActive) {
-      stopVirtual();
+    if (driver?.platform !== 'Linux' && !(driver?.platform === 'Windows' && driver.available)) {
+      setNotice('Meno native virtual camera is not installed on this OS yet. Use OBS Virtual Camera or DroidCam Video, then select it in WhatsApp/Telegram.');
+      await openGuide();
       return;
     }
     virtualOpening.current = true;

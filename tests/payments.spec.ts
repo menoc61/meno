@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 
 const api = `${process.env.MENO_TEST_API_ORIGIN ?? 'http://127.0.0.1:4318'}/api/v1`;
-const webOrigin = process.env.MENO_TEST_WEB_ORIGIN ?? 'http://localhost:1420';
+const webOrigin = process.env.MENO_TEST_WEB_ORIGIN ?? 'http://localhost:4173';
 
 test('signed test webhook credits an account once and checkout stays disabled without Stripe credentials', async ({ request }) => {
   test.skip(process.env.MENO_NEXT_INTEGRATION !== '1', 'Requires the local integration stack');

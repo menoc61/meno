@@ -907,7 +907,13 @@ function ActionSearchBar({
   };
 
   // Close when focus leaves the whole palette (Tab away, click outside).
+  // Inside a modal dialog the dialog owns focus and dismissal: a transient
+  // blur during its own mount (React StrictMode re-runs effects) must not
+  // collapse the palette and close the dialog under it.
   const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (e.currentTarget.closest("dialog")) {
+      return;
+    }
     const next = e.relatedTarget;
     if (open && !(next instanceof Node && e.currentTarget.contains(next))) {
       returnFocus.current = null;

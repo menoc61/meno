@@ -118,7 +118,15 @@ async fn start_session(
             *output.lock().map_err(safe_error)? = Some(Box::new(sink));
             Ok(())
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "windows")]
+        {
+            let _ = device;
+            let sink = meno_virtual_camera::windows::open(width, height)
+                .map_err(|e| format!("Could not start Meno Windows virtual camera: {e}"))?;
+            *output.lock().map_err(safe_error)? = Some(sink);
+            Ok(())
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
         {
             let _ = (output, device, width, height);
             Err("Native output backend is not implemented for this OS".into())

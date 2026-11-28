@@ -1,7 +1,9 @@
-import {command} from './realtime';
+import {command,desktop} from './realtime';
 export async function startVirtualOutput(video:HTMLVideoElement,device:string,onError:(message:string)=>void):Promise<()=>void>{
  const {videoWidth:width,videoHeight:height}=video;
  if(!width||!height)throw new Error('Wait for the first video frame before enabling virtual output.');
+ if(!desktop)throw new Error('Virtual camera output is available in the desktop app.');
+ const {invoke}=await import('@tauri-apps/api/core');
  await command('start_session',{device,width,height});
  const worker=new Worker(new URL('./frame.worker.ts',import.meta.url),{type:'module'});
  let stopped=false,inflight=false,callback=0;
@@ -10,7 +12,6 @@ export async function startVirtualOutput(video:HTMLVideoElement,device:string,on
  try{
  if(stopped)return;
  if(!(event.data instanceof ArrayBuffer))throw new Error(event.data.error);
- const {invoke}=await import('@tauri-apps/api/core');
  await invoke('output_frame',event.data);
  }catch{stop();onError('Virtual camera output stopped. Check the device format and permissions.');}finally{inflight=false;}
  };

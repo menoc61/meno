@@ -18,6 +18,7 @@ import {
   type ComponentProps,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -46,6 +47,23 @@ interface CommandButtonProps extends ComponentProps<"button"> {
 
 const APPLE_PLATFORM = /mac|iphone|ipad|ipod/i;
 const MODIFIERS = new Set<Modifier>(["mod", "ctrl", "alt", "shift"]);
+
+// Attach the global shortcut before the first paint: a key pressed the moment
+// the page looks ready must not be lost to a still-pending passive effect.
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// Read the platform before the first render so a shortcut pressed right after
+// load is not missed while the mount effect is still pending.
+const detectApplePlatform = () => {
+  if (typeof navigator === "undefined") {
+    return true;
+  }
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } })
+      .userAgentData?.platform ?? navigator.platform;
+  return APPLE_PLATFORM.test(platform);
+};
 
 const parseShortcut = (shortcut: string): ParsedShortcut => {
   const parts = shortcut
@@ -191,7 +209,7 @@ export default function CommandButton({
   ...props
 }: CommandButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isMac, setIsMac] = useState(true);
+  const [isMac, setIsMac] = useState(detectApplePlatform);
   const [platformKnown, setPlatformKnown] = useState(false);
   const [held, setHeld] = useState<{ modifiers: Modifier[]; key: boolean }>({
     modifiers: [],
@@ -204,14 +222,11 @@ export default function CommandButton({
   // The platform is unknown on the server, so the caps render invisible and
   // fade in once it is read, instead of swapping ⌘ for Ctrl in view.
   useEffect(() => {
-    const platform =
-      (navigator as Navigator & { userAgentData?: { platform?: string } })
-        .userAgentData?.platform ?? navigator.platform;
-    setIsMac(APPLE_PLATFORM.test(platform));
+    setIsMac(detectApplePlatform());
     setPlatformKnown(true);
   }, []);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!global) {
       return;
     }

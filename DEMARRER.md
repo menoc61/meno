@@ -24,8 +24,8 @@ npm run owner
 
 | Application | Adresse locale |
 |---|---|
-| Studio | http://localhost:1420 |
-| Site vitrine | http://localhost:1420/landing/ |
+| Studio | http://localhost:4173 |
+| Site vitrine | http://localhost:4173/landing/ |
 | Meno Control | http://localhost:3001 |
 | API Rust | http://127.0.0.1:4318/health |
 
@@ -53,7 +53,7 @@ Les images d’effets sont des illustrations générées pour la marque, pas des
 
 Se connecter à Meno Control avec le compte propriétaire, ouvrir **Integrations**, saisir la clé et cliquer sur **Save encrypted key**. La clé est chiffrée en AES-256-GCM dans PostgreSQL et n’est jamais relue par le navigateur. L’événement de rotation ne contient pas sa valeur.
 
-Le courtier local est activé dans la configuration d’évaluation. Il autorise uniquement `http://localhost:1420`, limite les demandes et émet un jeton client temporaire restreint. Le SDK officiel assure le WebRTC et les reconnexions. Il ne faut jamais placer une clé fournisseur permanente dans le champ de jeton temporaire du studio. Ce courtier est personnel/local ; **il ne débite pas le portefeuille Meno** et ne doit pas être exposé sur Internet. Les coûts de ces essais sont portés par le compte fournisseur configuré.
+Le courtier local est activé dans la configuration d’évaluation. Il autorise uniquement `http://localhost:4173`, limite les demandes et émet un jeton client temporaire restreint. Le SDK officiel assure le WebRTC et les reconnexions. Il ne faut jamais placer une clé fournisseur permanente dans le champ de jeton temporaire du studio. Ce courtier est personnel/local ; **il ne débite pas le portefeuille Meno** et ne doit pas être exposé sur Internet. Les coûts de ces essais sont portés par le compte fournisseur configuré.
 
 Le nom commercial affiché est **MenoSwap 1.0**. Les mentions légales gardent les informations exactes sur les sous-traitants. Voir [PROVIDER-LICENSING.md](docs/PROVIDER-LICENSING.md) pour les droits contractuels à obtenir avant de vendre le service.
 

@@ -6,7 +6,9 @@ The page reuses short, unaltered Pexels source-footage clips from the main Meno 
 
 ## Run locally
 
-Use Node 24 or later. Run `npm start` in this directory and open http://localhost:4173. No npm dependencies are needed. Run `npm test` for the integration tests. Local records persist in data/launch.sqlite between restarts. For self-hosting set HOST, PORT and PUBLIC_ORIGIN to match the HTTPS reverse proxy, mount data/ on a protected persistent disk, and back it up. Restrict access to the database and its backups. The public origin must be exact for form submission.
+Use Node 24 or later. Run `npm start` in this directory and open http://localhost:4174. No npm dependencies are needed. Run `npm test` for the integration tests. Local records persist in data/launch.sqlite between restarts. For self-hosting set HOST, PORT and PUBLIC_ORIGIN to match the HTTPS reverse proxy, mount data/ on a protected persistent disk, and back it up. Restrict access to the database and its backups. The public origin must be exact for form submission.
+
+From the repo root, use `npm run preview:first-look` (same app, same default port). The main studio app runs separately with `npm run dev` at http://localhost:4173.
 
 ## Read and remove submissions
 
