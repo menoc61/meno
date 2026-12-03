@@ -1,17 +1,12 @@
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
-  const turnstile={siteKey:env.TURNSTILE_SITE_KEY,secretKey:env.TURNSTILE_SECRET_KEY};
-  if(path==='/api/site-config')return Response.json({turnstileSiteKey:turnstile.siteKey&&turnstile.secretKey?turnstile.siteKey:null},{headers:{'Cache-Control':'no-store'}});
-  if(path==='/api/contact')return submitContact(request,async(name,email,message)=>{
-    await env.DB.prepare('INSERT INTO contact_messages(name,email,message) VALUES(?,?,?)').bind(name,email,message).run();
-  },turnstile);
-  if(path==='/api/interest')return submit(request,async(email,feedback)=>{
-    const batch=[env.DB.prepare(joinSQL).bind(email)];
-    if(feedback)batch.push(env.DB.prepare(feedbackSQL).bind(email,feedback));
-    await env.DB.batch(batch);
-  },turnstile);
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
+  if(path==='/api/site-config'){
+   const contactEmail=String(env?.CONTACT_EMAIL||'').trim();
+   const config=Response.json({contactEmail:/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contactEmail)?contactEmail:null},{headers:{'Cache-Control':'no-store'}});
+   return request.method==='HEAD'?new Response(null,{headers:config.headers}):config;
+  }
   const name=path==='/'?'index.html':(path==='/model'||path==='/model/')?'model.html':(path==='/mission'||path==='/mission/')?'mission.html':(path==='/contact'||path==='/contact/')?'contact.html':(path==='/privacy'||path==='/privacy/')?'privacy.html':path.slice(1);
   if(!Object.hasOwn(files,name))return new Response('Page not found',{status:404});
   const [type,base64]=files[name];

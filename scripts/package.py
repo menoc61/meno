@@ -17,8 +17,10 @@ if args.include_dist and not all(
     (root / 'dist' / entry).is_file() for entry in ('index.html', 'studio/index.html', 'landing/faq/index.html')
 ):
     parser.error('--include-dist requires a completed npm run build')
-directories = {'.agents', 'marketing', 'admin', 'backend', 'branding', 'crates', 'shared', 'tauri-app', 'docs', 'deployment',
-               'scripts', 'tests', 'web', '.github', '.sqlx'}
+directories = {
+    '.agents', 'admin', 'backend', 'native', 'docs', 'deployment',
+    'scripts', 'tests', 'web', '.github', '.sqlx',
+}
 if args.include_dist:
     directories.add('dist')
 root_files = {'Cargo.toml', 'Cargo.lock', 'package.json', 'package-lock.json', 'README.md',
@@ -43,13 +45,13 @@ for directory in directories:
     for folder, subdirectories, filenames in os.walk(start):
         subdirectories[:] = [
             name for name in subdirectories
-            if name not in excluded and Path(folder) / name != root / 'tauri-app' / 'gen' / 'schemas'
+            if name not in excluded and Path(folder) / name != root / 'native' / 'tauri-app' / 'gen' / 'schemas'
         ]
         for filename in filenames:
             path = Path(folder) / filename
             if path.is_symlink() or path == out:
                 continue
-            if path.suffix.lower() in {'.zip', '.tar', '.gz', '.pfx', '.p12', '.pem', '.key', '.tsbuildinfo'}:
+            if path.suffix.lower() in {'.zip', '.tar', '.gz', '.pfx', '.p12', '.pem', '.key', '.tsbuildinfo', '.sqlite', '.sqlite3'}:
                 continue
             if '.db' in filename or (filename.startswith('.env') and filename != '.env.example'):
                 continue
@@ -64,9 +66,19 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive
 with zipfile.ZipFile(out) as archive:
     assert archive.testzip() is None
     names = archive.namelist()
-    for required in ['meno/admin/package.json', 'meno/backend/Cargo.toml', 'meno/tauri-app/Cargo.toml',
-                     'meno/compose.yaml', 'meno/DEMARRER.md', 'meno/docs/PRODUCTION-READINESS.md']:
-        assert required in names, required
+    required = [
+        'meno/admin/package.json',
+        'meno/backend/Cargo.toml',
+        'meno/backend/shared/Cargo.toml',
+        'meno/native/tauri-app/Cargo.toml',
+        'meno/native/crates/core/Cargo.toml',
+        'meno/web/first-look/package.json',
+        'meno/compose.yaml',
+        'meno/DEMARRER.md',
+        'meno/docs/PRODUCTION-READINESS.md',
+    ]
+    for required_path in required:
+        assert required_path in names, required_path
     assert not any('/node_modules/' in name or '/.local/' in name or '/.git/' in name for name in names)
 digest = hashlib.sha256(out.read_bytes()).hexdigest()
 out.with_suffix(out.suffix + '.sha256').write_text(digest + '  ' + out.name + '\n')

@@ -6,8 +6,6 @@ for(const name of await readdir('public')){
  const data=await readFile('public/'+name);
  publicFiles[name]=[mime[name.split('.').pop()],data.toString('base64')];
 }
-const handler=await readFile('handler.mjs','utf8');
 await mkdir('dist/server',{recursive:true});
 if(existsSync('.openai'))await cp('.openai','dist/.openai',{recursive:true});
-await cp('drizzle','dist/drizzle',{recursive:true});
-await writeFile('dist/server/index.js',handler+'\nconst files='+JSON.stringify(publicFiles)+';\n'+await readFile('worker-body.txt','utf8'));
+await writeFile('dist/server/index.js','const files='+JSON.stringify(publicFiles)+';\n'+await readFile('worker-body.txt','utf8'));

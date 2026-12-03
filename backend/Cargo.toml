@@ -4,7 +4,7 @@ default-run="meno-backend"
 version="0.1.0"
 edition="2021"
 [dependencies]
-meno-shared={path="../shared"}
+meno-shared={path="shared"}
 anyhow.workspace=true
 tokio.workspace=true
 serde.workspace=true

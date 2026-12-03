@@ -7,7 +7,7 @@ The package manifests are the source of truth for exact versions. This map expla
 | Studio and product UI | React, TypeScript, Vite, Tailwind, Radix, Kokonut UI components, Lucide and Hugeicons | `web/src/`, `web/studio/` |
 | Public website | Hand-authored home page and generated editorial content | `web/index.html`, `web/landing/`, `scripts/site-pages.mjs` |
 | Animation | GSAP with ScrollTrigger for landing sequences; Motion for React state and chart transitions; CSS for brief Studio and static-site interactions | `web/landing/site.js`, `web/landing/motion.js`, `web/src/components/`, `web/src/style.css` |
-| Media and live camera | Native HTML video and MediaDevices, Decart SDK for Lucy 2.6, WebRTC; virtual-camera bridge in Tauri/Rust | `web/src/realtime.ts`, `web/src/use-camera-session.ts`, `web/src/virtual-output.ts`, `tauri-app/` |
+| Media and live camera | Native HTML video and MediaDevices, Decart SDK for Lucy 2.6, WebRTC; virtual-camera bridge in Tauri/Rust | `web/src/realtime.ts`, `web/src/use-camera-session.ts`, `web/src/virtual-output.ts`, `native/tauri-app/`, `native/win-meno-camera/` |
 | Charts | D3 data, scale and shape utilities with Motion transitions | `web/src/components/charts/`, `admin/` |
 | Admin and backend | Next.js, React, Zod and Redis; Rust Axum, SQLx, PostgreSQL and Tokio | `admin/`, `backend/` |
 | Verification | TypeScript build, Playwright browser flows, Node integration tests, Rust tests | `tests/`, `scripts/`, `backend/` |

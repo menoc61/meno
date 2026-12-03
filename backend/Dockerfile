@@ -2,8 +2,7 @@ FROM rust:1-slim-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY .sqlx ./.sqlx
-COPY crates ./crates
-COPY shared ./shared
+COPY native/crates ./native/crates
 COPY backend ./backend
 ENV SQLX_OFFLINE=true CARGO_PROFILE_RELEASE_DEBUG=0
 RUN cargo build --release --locked -p meno-backend --bin meno-backend

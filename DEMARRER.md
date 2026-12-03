@@ -4,6 +4,8 @@ Livraison du 17 novembre 2026 · MenoCorp · version de développement 0.1.0.
 
 Le ZIP contient le studio React/Tauri, le backend Rust, l’admin **Next.js + shadcn/ui**, le site vitrine, les migrations, les tests, les images, les recherches et les guides. L’archive contient les sources. Pour générer la version statique du studio et du site dans `dist/`, exécuter `npm ci` puis `npm run build`. Il ne contient ni clés réelles, ni base client, ni installateurs signés. Les dépendances se réinstallent à partir des fichiers de verrouillage.
 
+Le dépôt est rangé par application : `web/` contient le site, le studio et la page First Look ; `native/` contient l’application Tauri, ses bibliothèques Rust et les composants caméra ; `backend/` contient l’API, le protocole partagé et les migrations ; `admin/` contient Meno Control ; `deployment/` contient les fichiers Docker et edge.
+
 **Les fonctions validées localement sont utilisables pour une évaluation. La commercialisation reste bloquée par les éléments documentés dans [PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md).** Le programme refuse volontairement le mode backend `production` et les paiements Stripe réels tant que la mesure d’usage, la facturation vidéo et les composants système ne sont pas finalisés.
 
 ## 1. Démarrer tous les services locaux

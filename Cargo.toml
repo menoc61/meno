@@ -1,7 +1,14 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/api-client", "crates/virtual-camera", "crates/demo", "backend", "shared"]
-exclude = ["tauri-app"]
+members = [
+    "native/crates/core",
+    "native/crates/api-client",
+    "native/crates/virtual-camera",
+    "native/crates/demo",
+    "backend",
+    "backend/shared",
+]
+exclude = ["native/tauri-app"]
 [workspace.dependencies]
 anyhow = "1"
 async-trait = "0.1"

@@ -34,9 +34,10 @@ The product has four clear surfaces: the public website at `/`, the web studio a
 | Path | Responsibility |
 |---|---|
 | `web/src/`, `web/studio/` | React studio and its web entrypoint, shared with Tauri |
-| `web/landing/`, `web/index.html`, `scripts/site-pages.mjs` | Public website content, styling and generated editorial pages |
-| `tauri-app/` | Desktop shell, native commands, permissions and packaging |
-| `backend/`, `shared/` | Rust API, domain logic, database migrations and shared protocol definitions |
+| `web/landing/`, `web/index.html`, `scripts/site-pages.mjs` | Main public website and generated editorial pages |
+| `web/first-look/` | Separate first-look marketing site and static email-form preview |
+| `native/tauri-app/`, `native/crates/`, `native/win-meno-camera/` | Tauri desktop app, its Rust libraries and native camera components |
+| `backend/`, `backend/shared/` | Rust API, ledger, database migrations and protocol definitions |
 | `admin/` | Restricted Next.js admin UI and authenticated API proxy |
 | `deployment/`, `compose.yaml`, `compose.data.yaml` | Nginx/Caddy edge, container images and local stack orchestration |
 | `docs/`, `tests/` | Product, operational and engineering documentation; existing verification assets |
@@ -47,6 +48,8 @@ The customer-facing engine name is **MenoSwap 1.0**. Required provider disclosur
 ## Run the web and studio
 
 Requires Node 24 LTS for build tooling, the Next.js admin and web preview. The backend is Rust. The admin server is outside the video path.
+
+To preview the separate first-look site, copy `web/first-look/.env.example` to `web/first-look/.env`, set `CONTACT_EMAIL`, then run `npm run preview:first-look`. Forms open a prepared message in the visitor’s email app; the site does not keep form data.
 
 ```sh
 npm ci
@@ -73,6 +76,7 @@ For desktop, set `MENO_SAAS_ENABLED=false` in `.env` (the default), launch Meno,
 |---|---|---|
 | Public website | `npm run dev` | http://localhost:4173/ |
 | Web studio | `npm run dev` | http://localhost:4173/studio/ |
+| First-look marketing site | `npm run preview:first-look` | http://localhost:4174/ |
 | Meno Control | `npm run admin:dev` | http://localhost:3001 |
 | Edge routes (optional) | `npm run stack -- edge` | `https://meno.localhost`, `https://control.meno.localhost`, `https://api.meno.localhost` |
 
@@ -117,7 +121,7 @@ The broker accepts only the Vite origin `http://localhost:4173`, caps minting at
 - `POST /api/v1/purchases`: Bearer auth + `Idempotency-Key`. A selected server-priced pack (`{pack_id:"creator"}`): proposed $15/500, $39/1500, $99/4000. Real Stripe keys are rejected in this preview. Requires `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and a public HTTPS origin in `MENO_PUBLIC_ORIGIN`. Checkout returns through `/billing/success` or `/billing/cancel`. Credit only becomes available after a verified webhook.
 - `POST /api/v1/stripe/webhook`: raw HMAC-SHA256 signature, 300-second timestamp tolerance; credits only a paid matching checkout, matching amount/currency. Event and purchase transition both idempotent. Requires `STRIPE_WEBHOOK_SECRET` and accepts Stripe test events only.
 - `GET /api/v1/admin/accounts?q=&limit=&cursor=`: admin-only case-insensitive email-prefix search with opaque keyset pagination. `limit` defaults to 25 and is capped at 100; the cursor is returned as `next_cursor`. Meno Control forwards the same filters through its authenticated BFF. A pattern-operator index keeps account lookup indexable, and the browser loads one page at a time.
-- tonic `meno.v1.Studio`: GetBalance, WatchBalance, Reserve. Schema: `shared/proto/meno.proto`.
+- tonic `meno.v1.Studio`: GetBalance, WatchBalance, Reserve. Schema: `backend/shared/proto/meno.proto`.
 
 REST and gRPC use the same ledger implementation. Redis provides an atomic sliding-window rate limiter and refresh-session store. **Postgres is the balance authority**; Redis is intentionally not used for potentially stale authorization balances. A shared PostgreSQL LISTEN connection broadcasts committed wallet changes to bounded streams; each push fetches the authoritative version. A production durable changefeed/outbox and reconnect snapshot reconciliation remain necessary across listener outages.
 
@@ -132,7 +136,7 @@ npm run desktop
 npm run tauri -- build
 ```
 
-The Tauri app is in `tauri-app/`, isolated from the portable Rust workspace so backend/core tests do not require GUI libraries. It uses the OS webview; React is a control surface. SDK/LiveKit and frame workers load on demand. All camera/network/driver work runs outside React rendering. Native SQLCipher/keychain/driver calls run on blocking workers. Cold-start and live end-to-end latency need measurement on target hardware.
+The Tauri app is in `native/tauri-app/`, alongside the native camera components and isolated from the portable Rust workspace so backend/core tests do not require GUI libraries. It uses the OS webview; React is a control surface. SDK/LiveKit and frame workers load on demand. All camera/network/driver work runs outside React rendering. Native SQLCipher/keychain/driver calls run on blocking workers. Cold-start and live end-to-end latency need measurement on target hardware.
 
 ### Linux
 
@@ -171,7 +175,7 @@ A modern **CoreMediaIO Camera Extension** is required, with its own native syste
 
 ### Windows
 
-Install MSVC Build Tools, Rust's MSVC toolchain, Node and WebView2 (Tauri can bootstrap WebView2). Run `npm run build:msi` on Windows to build the installer at `tauri-app/target/release/bundle/msi/`. The MSI is unsigned unless Windows signing credentials are configured. A single installer per OS/architecture is the goal; one binary cannot install on every OS. Native virtual output is still absent: choose a Windows 11 Media Foundation virtual camera component or a signed driver/DirectShow approach after validating required OS support. Any driver installer needs its own certificate, OS approval and narrowly scoped elevation.
+Install MSVC Build Tools, Rust's MSVC toolchain, Node and WebView2 (Tauri can bootstrap WebView2). Run `npm run build:msi` on Windows to build the installer at `native/tauri-app/target/release/bundle/msi/`. The MSI is unsigned unless Windows signing credentials are configured. A single installer per OS/architecture is the goal; one binary cannot install on every OS. Native virtual output is still absent: choose a Windows 11 Media Foundation virtual camera component or a signed driver/DirectShow approach after validating required OS support. Any driver installer needs its own certificate, OS approval and narrowly scoped elevation.
 
 ## Tests and measurements
 

@@ -29,7 +29,7 @@ jobs:
           $pfxPath = Join-Path $env:RUNNER_TEMP 'meno.pfx'
           [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_PFX))
           $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:WINDOWS_PFX_PASSWORD -AsPlainText -Force)
-          @{bundle=@{createUpdaterArtifacts=$true;windows=@{certificateThumbprint=$cert.Thumbprint;digestAlgorithm='sha256';timestampUrl='http://timestamp.digicert.com'}}} | ConvertTo-Json -Depth 5 | Set-Content tauri-app/release-config.json
+          @{bundle=@{createUpdaterArtifacts=$true;windows=@{certificateThumbprint=$cert.Thumbprint;digestAlgorithm='sha256';timestampUrl='http://timestamp.digicert.com'}}} | ConvertTo-Json -Depth 5 | Set-Content native/tauri-app/release-config.json
           Remove-Item $pfxPath
       - name: Check Apple signing secrets
         if: runner.os == 'macOS'
@@ -43,7 +43,7 @@ jobs:
       - name: Prepare updater artifacts
         if: runner.os != 'Windows'
         shell: bash
-        run: echo '{"bundle":{"createUpdaterArtifacts":true}}' > tauri-app/release-config.json
+        run: echo '{"bundle":{"createUpdaterArtifacts":true}}' > native/tauri-app/release-config.json
       - run: npm ci
       - uses: tauri-apps/tauri-action@v0
         env:
@@ -57,9 +57,9 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
-          projectPath: tauri-app
+          projectPath: native/tauri-app
           args: --config release-config.json
       - uses: actions/upload-artifact@v4
         with:
           name: Meno-${{ runner.os }}
-          path: tauri-app/target/release/bundle
+          path: native/tauri-app/target/release/bundle
