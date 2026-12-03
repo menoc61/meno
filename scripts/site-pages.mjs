@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
-import { pages, posts } from "../landing/content.mjs";
-import { lookDeck } from "../landing/look-deck.mjs";
+import { pages, posts } from "../web/landing/content.mjs";
+import { lookDeck } from "../web/landing/look-deck.mjs";
 
 const supplied = process.env.MENO_SITE_ORIGIN ?? "";
 let origin = "";
@@ -36,8 +36,8 @@ const clean = (value) =>
 const absolute = (path) => origin + path;
 const json = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 const mark = `<img src="/brand/meno-product-mark-colour.svg" width="35" height="31" alt="">`;
-const brand = `<a class="logo" href="/landing/" aria-label="Meno home">${mark}<b>meno<span>.</span></b></a>`;
-const nav = `<div class="reading-progress" aria-hidden="true"></div><nav class="site-nav" aria-label="Primary">${brand}<div class="desktop-links"><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits</a><a href="/landing/blog/">Journal</a></div><div class="nav-end"><a class="nav-studio" href="/landing/start/">Enter the studio ↗</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation"><span></span><span></span></button></div></nav><div id="mobile-menu" hidden><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits & licence</a><a href="/landing/blog/">Journal</a><a href="/landing/faq/">Questions</a><a href="/landing/start/">Enter the studio</a></div>`;
+const brand = `<a class="logo" href="/" aria-label="Meno home">${mark}<b>meno<span>.</span></b></a>`;
+const nav = `<div class="reading-progress" aria-hidden="true"></div><nav class="site-nav" aria-label="Primary">${brand}<div class="desktop-links"><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits</a><a href="/landing/blog/">Journal</a></div><div class="nav-end"><a class="nav-studio" href="/studio/" data-studio-entry>Enter the studio ↗</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation"><span></span><span></span></button></div></nav><div id="mobile-menu" hidden><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits & licence</a><a href="/landing/blog/">Journal</a><a href="/landing/faq/">Questions</a><a href="/studio/" data-studio-entry>Enter the studio</a></div>`;
 export const footer = `<footer class="wrap editorial-footer"><div class="footer-directory"><div>${brand}<p>A new look. Still you.<br>MenoCorp · Smarter. Together.</p></div><nav aria-label="Product"><span class="label">THE STUDIO</span><a href="/landing/character-swap/">Character Swap</a><a href="/landing/features/">All possibilities</a><a href="/landing/how-it-works/">How it works</a><a href="/landing/pricing/">Credits & licence</a><a href="/landing/download/">Platform readiness</a></nav><nav aria-label="Resources"><span class="label">A CLEARER PICTURE</span><a href="/landing/blog/">The Meno journal</a><a href="/landing/faq/">Questions & answers</a><a href="/landing/about/">About MenoCorp</a><a href="/landing/privacy/">Privacy notice</a><a href="/landing/terms/">Terms & licence</a></nav></div><div class="footer-bottom"><span>© 2026 MenoCorp. All rights reserved.</span><span>Evaluation release · illustrative visuals</span><a href="#top">BACK TO TOP ↑</a></div></footer>`;
 export const demo = `<section class="swap-film wrap" id="character-film" aria-labelledby="film-title"><div class="film-heading"><div><span class="label">A CHARACTER DIRECTION / CONCEPT FILM</span><h2 id="film-title">Keep the movement.<br><em>Explore the possibility.</em></h2></div><p>A short visual concept for the reference-led workflow. This is an animated illustration, not footage from a live MenoSwap session.</p></div><figure class="demo-player"><video id="character-demo" width="1280" height="720" controls playsinline preload="none" data-poster="/media/character-swap-poster.jpg" aria-describedby="film-caption"><source src="/media/character-swap-concept.mp4" type="video/mp4"><track kind="captions" src="/media/character-swap-en.vtt" srclang="en" label="English" default><p>Your browser cannot play this video. ${'<a href="/media/character-swap-concept.mp4">Download the illustrative concept film</a>'}.</p></video><figcaption id="film-caption"><span>08 SECONDS / CONCEPT FILM / NO AUDIO</span><span>Generated fictional adult · illustrative transformation</span></figcaption></figure><a class="underlined-link" href="/landing/character-swap/">Explore Character Swap <span aria-hidden="true">↗</span></a></section>`;
 const sourceReelClips = [
@@ -120,7 +120,7 @@ function meta(page, path, schemas = []) {
           {
             "@type": "WebSite",
             "@id": origin + "/#website",
-            url: absolute("/landing/"),
+            url: absolute("/"),
             name: "Meno by MenoCorp",
             publisher: { "@id": origin + "/#organization" },
           },
@@ -143,7 +143,7 @@ function meta(page, path, schemas = []) {
     ...schemas,
   ];
   const imagePreload =
-    path === "/landing/" || path === "/landing/start/"
+    path === "/" || path === "/landing/start/"
       ? '<link rel="preload" as="image" href="/effects-sheet.webp" type="image/webp" fetchpriority="high">'
       : "";
   return `<!-- MENO_META --><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${origin ? "index,follow,max-image-preview:large,max-video-preview:-1" : "noindex,follow"}"><meta property="og:type" content="${page.article ? "article" : "website"}"><meta property="og:site_name" content="Meno by MenoCorp"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">${origin ? `<link rel="canonical" href="${esc(absolute(path))}"><meta property="og:url" content="${esc(absolute(path))}"><meta property="og:image" content="${esc(absolute("/media/character-swap-poster.jpg"))}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="Meno by MenoCorp — A new look. Still you."><meta name="twitter:image" content="${esc(absolute("/media/character-swap-poster.jpg"))}">` : ""}${imagePreload}<link rel="icon" type="image/svg+xml" href="/meno-icon.svg"><script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": graph })}</script><!-- /MENO_META -->`;
@@ -250,12 +250,12 @@ for (const page of all) {
   const content =
     page.body.replace("<div data-demo-slot></div>", demo) +
     (page.slug === "features" ? lookDeck : "");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00091f">${meta(page, path, schemas)}<link rel="stylesheet" href="/landing/style.css"><link rel="stylesheet" href="/landing/editorial.css"></head><body class="editorial-page ${page.article ? "article-page" : ""}" id="top"><a class="skip-link" href="#content">Skip to content</a>${nav}<main id="content" class="wrap editorial-main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/landing/">Meno</a><span aria-hidden="true">/</span>${page.article ? '<a href="/landing/blog/">Journal</a><span aria-hidden="true">/</span>' : ""}<span aria-current="page">${page.article ? "Field note" : page.eyebrow.split("/")[0]}</span></nav><header class="editorial-hero"><span class="label">${page.eyebrow}</span><h1>${page.title}</h1><p>${page.lead}</p></header>${content}${page.faqs ? faqBlock(page.faqs) : ""}${page.related ? related(page.related) : ""}${page.slug === "start" ? "" : `<section class="page-invite"><span class="label">YOUR NEXT POINT OF VIEW</span><h2>A little more<br><em>possibility.</em></h2><a href="/landing/start/">Prepare your studio <span aria-hidden="true">↗</span></a></section>`}</main>${footer}<script type="module" src="/landing/enhancements.js"></script></body></html>`;
-  mkdirSync("landing/" + page.slug, { recursive: true });
-  writeFileSync("landing/" + page.slug + "/index.html", html);
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00091f">${meta(page, path, schemas)}<link rel="stylesheet" href="/landing/style.css"><link rel="stylesheet" href="/landing/editorial.css"></head><body class="editorial-page ${page.article ? "article-page" : ""}" id="top"><a class="skip-link" href="#content">Skip to content</a>${nav}<main id="content" class="wrap editorial-main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Meno</a><span aria-hidden="true">/</span>${page.article ? '<a href="/landing/blog/">Journal</a><span aria-hidden="true">/</span>' : ""}<span aria-current="page">${page.article ? "Field note" : page.eyebrow.split("/")[0]}</span></nav><header class="editorial-hero"><span class="label">${page.eyebrow}</span><h1>${page.title}</h1><p>${page.lead}</p></header>${content}${page.faqs ? faqBlock(page.faqs) : ""}${page.related ? related(page.related) : ""}${page.slug === "start" ? "" : `<section class="page-invite"><span class="label">YOUR NEXT POINT OF VIEW</span><h2>A little more<br><em>possibility.</em></h2><a href="/studio/" data-studio-entry>Prepare your studio <span aria-hidden="true">↗</span></a></section>`}</main>${footer}<script type="module" src="/landing/enhancements.js"></script></body></html>`;
+  mkdirSync("web/landing/" + page.slug, { recursive: true });
+  writeFileSync("web/landing/" + page.slug + "/index.html", html);
 }
 // Keep the hand-crafted home page; replace only bounded generated sections and metadata.
-let home = readFileSync("landing/index.html", "utf8");
+let home = readFileSync("web/landing/index.html", "utf8");
 home = home
   .replace(/<!-- MENO_META -->[\s\S]*?<!-- \/MENO_META -->/g, "")
   .replace(/<title>[\s\S]*?<\/title>/, "")
@@ -265,10 +265,10 @@ const schemas = [
     "@type": "SoftwareApplication",
     name: "Meno",
     applicationCategory: "MultimediaApplication",
-    operatingSystem: "Web browser (evaluation preview)",
+    operatingSystem: "Web browser",
     description:
-      "Creative camera studio with a free local preview and reference-led cloud editing.",
-    ...(origin ? { url: absolute("/landing/") } : {}),
+      "Creative camera studio with reference-led cloud editing through MenoSwap 1.0.",
+    ...(origin ? { url: absolute("/") } : {}),
     isAccessibleForFree: true,
   },
 ];
@@ -281,11 +281,11 @@ home = home
     "</head>",
     meta(
       {
-        seo: "Meno — Character Swap & live creative camera studio",
+        seo: "Meno — MenoSwap live creative camera studio",
         description:
-          "A new look. Still you. Explore MenoSwap 1.0, reference-led Character Swap and creative camera effects by MenoCorp. Start with a free local preview.",
+          "A new look. Still you. Explore MenoSwap 1.0, MenoCorp’s reference-led live camera studio, and learn how cloud processing works.",
       },
-      "/landing/",
+      "/",
       schemas,
     ) + '<link rel="stylesheet" href="/landing/editorial.css"></head>',
   )
@@ -313,22 +313,28 @@ home = home.replace(
   '<div class="footer-top">',
   `<!-- MENO_DIRECTORY -->${directory}<!-- /MENO_DIRECTORY --><div class="footer-top">`,
 );
-home = home.replaceAll('href="/"', 'href="/landing/start/"');
+home = home.replaceAll('href="/landing/start/"', 'href="/studio/"');
+home = home.replaceAll('href="/?credits=1"', 'href="/studio/?credits=1"');
+home = home.replaceAll('href="/studio/"', 'href="/studio/" data-studio-entry');
 if (!home.includes('href="/landing/blog/"'))
   throw new Error("Journal links were not generated");
-writeFileSync("landing/index.html", home);
+writeFileSync("web/landing/index.html", home);
+const rootHome = home
+  .replaceAll('href="./style.css"', 'href="/landing/style.css"')
+  .replaceAll('src="./site.js"', 'src="/landing/site.js"');
+writeFileSync("web/index.html", rootHome);
 const paths = [
-  "/landing/",
+  "/",
   ...all.map((page) => "/landing/" + page.slug + "/"),
 ];
 writeFileSync(
-  "public/robots.txt",
+  "web/public/robots.txt",
   origin
-    ? `User-agent: *\nAllow: /landing/\nDisallow: /api/\nDisallow: /?\nSitemap: ${origin}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /studio/\nSitemap: ${origin}/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n# Preview build: set MENO_SITE_ORIGIN to generate indexable marketing pages.\n",
 );
 writeFileSync(
-  "public/sitemap.xml",
+  "web/public/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${origin ? paths.map((path) => `<url><loc>${esc(absolute(path))}</loc></url>`).join("") : ""}</urlset>\n`,
 );
 const llmsPages = all.map((page) => ({
@@ -343,20 +349,20 @@ const llmsLinks = llmsPages
   )
   .join("\n");
 writeFileSync(
-  "public/llms.txt",
-  `# Meno by MenoCorp\n\n> Meno is a creative camera studio by MenoCorp. MenoSwap 1.0 is its reference-led cloud editing feature. This is an evaluation release; commercial checkout and production virtual-camera support are not enabled.\n\n## Current product facts\n- Meno is the application; MenoCorp is the company brand; MenoSwap 1.0 is the feature name.\n- The free local preview uses on-device colour filters. It is not an AI identity swap.\n- Cloud video and reference images are sent to a third-party processing provider when a cloud session is started. Exact likeness and universal latency are not guaranteed.\n- Proposed usage rates are 120 Meno credits per minute in Standard mode and 240 in Fast mode. Purchases and wallet-to-video reconciliation are not enabled.\n- Linux virtual output is experimental. Windows and macOS native camera components and signed installers remain in development.\n- Evaluation and provider limitations are described on the linked pages. Do not treat proposed prices or rates as an active commercial offer.\n\n## Public pages\n${llmsLinks}\n\n## Further reading\n- [Full discovery index](${absolute("/llms-full.txt")})\n- [Questions and answers](${absolute("/landing/faq/")})\n- [Privacy notice](${absolute("/landing/privacy/")})\n- [Evaluation terms](${absolute("/landing/terms/")})\n- [Platform readiness](${absolute("/landing/download/")})\n`,
+  "web/public/llms.txt",
+  `# Meno by MenoCorp\n\n> Meno is a creative camera studio by MenoCorp. MenoSwap 1.0 is its reference-led cloud editing feature. This is an evaluation release; commercial checkout and production virtual-camera support are not enabled.\n\n## Current product facts\n- Meno is the application; MenoCorp is the company brand; MenoSwap 1.0 is the feature name.\n- MenoSwap is the default camera model in the web and desktop studio. The main canvas shows its output; the input camera view can be hidden.\n- Starting a session sends live video and any selected reference image to the configured processing provider. Exact likeness and universal latency are not guaranteed.\n- Proposed usage rates are 120 Meno credits per minute in Standard mode and 240 in Fast mode. Purchases and wallet-to-video reconciliation are not enabled.\n- Linux virtual output is experimental. Windows and macOS native camera components and signed installers remain in development.\n- Evaluation and provider limitations are described on the linked pages. Do not treat proposed prices or rates as an active commercial offer.\n\n## Public pages\n${llmsLinks}\n\n## Further reading\n- [Full discovery index](${absolute("/llms-full.txt")})\n- [Questions and answers](${absolute("/landing/faq/")})\n- [Privacy notice](${absolute("/landing/privacy/")})\n- [Evaluation terms](${absolute("/landing/terms/")})\n- [Platform readiness](${absolute("/landing/download/")})\n`,
 );
 writeFileSync(
-  "public/llms-full.txt",
+  "web/public/llms-full.txt",
   `# Meno by MenoCorp — full discovery index\n\nThis file summarizes the publicly available evaluation pages. The linked pages are authoritative and may contain fuller context.\n\n${llmsPages.map((page) => `## ${page.title}\n\nURL: ${absolute(page.path)}\n\n${page.summary}\n\n${page.description}`).join("\n\n")}\n`,
 );
 writeFileSync(
-  "public/meno-icon.svg",
+  "web/public/meno-icon.svg",
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#00091f"/><path d="m6 25 10-11 8 8 9-9 10 12-12 12-9-9-7 8Z" fill="#0d8cfd"/></svg>`,
 );
 // Keep the client application out of search results; the public editorial site is
 // the canonical discovery surface and has its own server-rendered pages.
-const appIndex = readFileSync("index.html", "utf8")
+const appIndex = readFileSync("web/studio/index.html", "utf8")
   .replace(/<meta name="robots"[^>]*>/g, "")
   .replace(/<meta name="description"[^>]*>/g, "")
   .replace(
@@ -365,9 +371,9 @@ const appIndex = readFileSync("index.html", "utf8")
   )
   .replace(
     "</head>",
-    '<meta name="robots" content="noindex,follow"><meta name="description" content="Meno is a creative camera studio by MenoCorp. Visit the public site for product details and evaluation status."></head>',
+    '<meta name="robots" content="noindex,follow"><meta name="description" content="Meno is a creative camera studio by MenoCorp. Visit the public site for product details and evaluation status."><script type="module">if(!("__TAURI_INTERNALS__" in window)){fetch("/api/v1/public/launch-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(s=>{if(s?.prelaunch)location.replace("/?prelaunch=1")}).catch(()=>{})}</script></head>',
   );
-writeFileSync("index.html", appIndex);
+writeFileSync("web/studio/index.html", appIndex);
 console.log(
   `Generated ${all.length} subpages and home metadata. Indexing: ${origin ? "configured HTTPS origin" : "disabled for preview (MENO_SITE_ORIGIN unset)"}.`,
 );

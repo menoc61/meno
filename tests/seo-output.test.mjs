@@ -10,9 +10,7 @@ const tempRoots = [];
 function generate(origin) {
   const cwd = mkdtempSync(join(tmpdir(), 'meno-seo-'));
   tempRoots.push(cwd);
-  cpSync(join(root, 'landing'), join(cwd, 'landing'), { recursive: true });
-  cpSync(join(root, 'public'), join(cwd, 'public'), { recursive: true });
-  cpSync(join(root, 'index.html'), join(cwd, 'index.html'));
+  cpSync(join(root, 'web'), join(cwd, 'web'), { recursive: true });
   const env = { ...process.env };
   delete env.MENO_SITE_ORIGIN;
   if (origin) env.MENO_SITE_ORIGIN = origin;
@@ -24,10 +22,10 @@ after(() => tempRoots.forEach(path => rmSync(path, { recursive: true, force: tru
 
 test('preview output stays no-index and its discovery index includes every article', () => {
   const cwd = generate();
-  const robots = readFileSync(join(cwd, 'public/robots.txt'), 'utf8');
-  const page = readFileSync(join(cwd, 'landing/faq/index.html'), 'utf8');
-  const sitemap = readFileSync(join(cwd, 'public/sitemap.xml'), 'utf8');
-  const llms = readFileSync(join(cwd, 'public/llms.txt'), 'utf8');
+  const robots = readFileSync(join(cwd, 'web/public/robots.txt'), 'utf8');
+  const page = readFileSync(join(cwd, 'web/landing/faq/index.html'), 'utf8');
+  const sitemap = readFileSync(join(cwd, 'web/public/sitemap.xml'), 'utf8');
+  const llms = readFileSync(join(cwd, 'web/public/llms.txt'), 'utf8');
   assert.match(robots, /Disallow: \/\n/);
   assert.match(page, /<meta name="robots" content="noindex,follow">/);
   assert.doesNotMatch(page, /rel="canonical"/);
@@ -35,19 +33,19 @@ test('preview output stays no-index and its discovery index includes every artic
   for (const slug of ['a-better-reference-photo', 'lower-live-camera-latency', 'character-swap-vs-style-change', 'virtual-camera-guide']) {
     assert.ok(llms.includes(`/landing/blog/${slug}/`), `llms.txt should list ${slug}`);
   }
-  assert.match(readFileSync(join(cwd, 'index.html'), 'utf8'), /name="robots" content="noindex,follow"/);
+  assert.match(readFileSync(join(cwd, 'web/studio/index.html'), 'utf8'), /name="robots" content="noindex,follow"/);
 });
 
 test('production output has canonical public pages, valid discovery URLs and factual page schema', () => {
   const origin = 'https://meno.example';
   const cwd = generate(origin);
-  const faq = readFileSync(join(cwd, 'landing/faq/index.html'), 'utf8');
-  const home = readFileSync(join(cwd, 'landing/index.html'), 'utf8');
-  const start = readFileSync(join(cwd, 'landing/start/index.html'), 'utf8');
-  const article = readFileSync(join(cwd, 'landing/blog/a-better-reference-photo/index.html'), 'utf8');
-  const sitemap = readFileSync(join(cwd, 'public/sitemap.xml'), 'utf8');
-  const llms = readFileSync(join(cwd, 'public/llms.txt'), 'utf8');
-  const llmsFull = readFileSync(join(cwd, 'public/llms-full.txt'), 'utf8');
+  const faq = readFileSync(join(cwd, 'web/landing/faq/index.html'), 'utf8');
+  const home = readFileSync(join(cwd, 'web/index.html'), 'utf8');
+  const start = readFileSync(join(cwd, 'web/landing/start/index.html'), 'utf8');
+  const article = readFileSync(join(cwd, 'web/landing/blog/a-better-reference-photo/index.html'), 'utf8');
+  const sitemap = readFileSync(join(cwd, 'web/public/sitemap.xml'), 'utf8');
+  const llms = readFileSync(join(cwd, 'web/public/llms.txt'), 'utf8');
+  const llmsFull = readFileSync(join(cwd, 'web/public/llms-full.txt'), 'utf8');
   assert.match(faq, /<link rel="canonical" href="https:\/\/meno\.example\/landing\/faq\/">/);
   assert.match(faq, /"@type":"WebPage"/);
   assert.match(faq, /"@type":"FAQPage"/);
@@ -60,5 +58,5 @@ test('production output has canonical public pages, valid discovery URLs and fac
   assert.doesNotMatch(sitemap, /<lastmod>/);
   assert.match(llms, /https:\/\/meno\.example\/landing\/blog\/virtual-camera-guide\//);
   assert.match(llmsFull, /## A better reference makes a better starting point\./);
-  assert.match(readFileSync(join(cwd, 'public/robots.txt'), 'utf8'), /Sitemap: https:\/\/meno\.example\/sitemap\.xml/);
+  assert.match(readFileSync(join(cwd, 'web/public/robots.txt'), 'utf8'), /Sitemap: https:\/\/meno\.example\/sitemap\.xml/);
 });

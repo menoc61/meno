@@ -18,7 +18,7 @@ Keep account credentials private and provide accurate contact details. MenoCorp 
 
 ## 4. Camera, likeness and generated material
 
-Camera capture begins only after an explicit user action. Local preview is an on-device visual demonstration. A cloud session is a distinct action that transmits live video, prompts and any selected reference image to Decart for processing. The current release does not request microphone access or record sessions through the Meno app.
+Camera capture begins only after an explicit user action. Starting MenoSwap opens a cloud session that transmits live video, prompts and any selected reference image to Decart for processing. The current release does not request microphone access or record sessions through the Meno app.
 
 Use content and likenesses only when you have the rights and permission required for that use. The proposed product scope is adults only; do not submit a minor's likeness. Do not use Meno to deceive, harass, defame, commit fraud, create unlawful intimate imagery, bypass consent, impersonate someone in a consequential context, or misrepresent generated media as an authentic recording. Preserve required watermarks and provenance signals and provide any disclosure required by law or the provider agreement.
 

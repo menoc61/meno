@@ -2,11 +2,11 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY src ./src
-COPY public ./public
-COPY landing ./landing
+COPY web ./web
 COPY scripts ./scripts
-COPY index.html vite.config.ts tsconfig.json ./
+COPY vite.config.ts tsconfig.json ./
+ARG MENO_SAAS_ENABLED=false
+ENV MENO_SAAS_ENABLED=$MENO_SAAS_ENABLED
 RUN npm run build
 FROM nginxinc/nginx-unprivileged:alpine
 COPY deployment/nginx.conf /etc/nginx/conf.d/default.conf

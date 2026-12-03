@@ -21,7 +21,7 @@ services:
       retries: 20
     environment: {REDIS_PASSWORD: "${REDIS_PASSWORD}"}
   api:
-    build: {context: ., dockerfile: deployment/api.Dockerfile}
+    build: {context: ., dockerfile: backend/Dockerfile}
     environment:
       DATABASE_URL: ${DATABASE_URL:?Run npm run setup}
       REDIS_URL: ${REDIS_URL:?Run npm run setup}
@@ -54,9 +54,34 @@ services:
     depends_on: {api: {condition: service_healthy}}
     ports: ["127.0.0.1:3001:3001"]
   studio:
-    build: {context: ., dockerfile: deployment/studio.Dockerfile}
+    build:
+      context: .
+      dockerfile: deployment/studio.Dockerfile
+      args:
+        MENO_SAAS_ENABLED: ${MENO_SAAS_ENABLED:-false}
     depends_on: {api: {condition: service_healthy}}
     ports: ["127.0.0.1:4173:8080"]
+  edge:
+    image: caddy:2-alpine
+    profiles: [edge]
+    environment:
+      MENO_DOMAIN: ${MENO_DOMAIN:-meno.localhost}
+      MENO_ADMIN_DOMAIN: ${MENO_ADMIN_DOMAIN:-control.meno.localhost}
+      MENO_API_DOMAIN: ${MENO_API_DOMAIN:-api.meno.localhost}
+    ports:
+      - {target: 80, published: "80", protocol: tcp}
+      - {target: 443, published: "443", protocol: tcp}
+      - {target: 443, published: "443", protocol: udp}
+    volumes:
+      - ./deployment/Caddyfile:/etc/caddy/Caddyfile:ro
+      - meno-caddy:/data
+      - meno-caddy-config:/config
+    depends_on:
+      api: {condition: service_healthy}
+      admin: {condition: service_started}
+      studio: {condition: service_started}
 volumes:
   meno-pg:
   meno-redis:
+  meno-caddy:
+  meno-caddy-config:

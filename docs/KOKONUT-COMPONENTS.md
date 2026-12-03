@@ -1,6 +1,6 @@
 # Kokonut UI components in Meno
 
-The requested Kokonut components are already included under `src/components/kokonutui/`. Meno uses them where they make a real studio action clearer. Their source attribution is retained; see `THIRD_PARTY_NOTICES.md`.
+The requested Kokonut components are already included under `web/src/components/kokonutui/`. Meno uses them where they make a real studio action clearer. Their source attribution is retained; see `THIRD_PARTY_NOTICES.md`.
 
 ## Studio look label
 

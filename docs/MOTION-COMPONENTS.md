@@ -21,7 +21,7 @@ The **Explore the looks** section on the home and features pages renders the por
 
 ## Reuse the components
 
-The studio’s shadcn configuration points the `@kokonutui` registry at Kokonut UI. The components are installed under `src/components/kokonutui/`, with Meno-specific behavior wired into the studio. Reinstalling from the registry would replace these adaptations if overwrite is selected.
+The studio’s shadcn configuration points the `@kokonutui` registry at Kokonut UI. The components are installed under `web/src/components/kokonutui/`, with Meno-specific behavior wired into the studio. Reinstalling from the registry would replace these adaptations if overwrite is selected.
 
 ```tsx
 import PhotoStraighten from '@/components/kokonutui/photo-straighten';
@@ -70,7 +70,7 @@ The studio look cards use a restrained spotlight treatment inspired by [21st.dev
 | FuseButton | In the studio, upload a reference photo and choose **Remove photo**. The photo is removed immediately, with **Undo removal** available for four seconds. The existing hold-to-remove control in the photo editor remains available. |
 | ScrollExpand | On the home page, scroll past the opening statement to expand the illustrative character concept into a full-screen scene. Its React island is loaded only near that section; the media is a clearly labeled still image, not a live generation. |
 
-Both components are in `src/components/reactbits/`. `FuseButton` uses the MIT licensed `@hugeicons/react` and `@hugeicons/core-free-icons` packages. The landing page imports `ScrollExpand` through `landing/ScrollExpandIsland.tsx` and mounts it when its section approaches the viewport.
+Both components are in `web/src/components/reactbits/`. `FuseButton` uses the MIT licensed `@hugeicons/react` and `@hugeicons/core-free-icons` packages. The landing page imports `ScrollExpand` through `web/landing/ScrollExpandIsland.tsx` and mounts it when its section approaches the viewport.
 
 ```tsx
 import FuseButton from '@/components/reactbits/FuseButton';

@@ -2,18 +2,14 @@
 
 **Start here: [Démarrer Meno](DEMARRER.md)** — ZIP handoff, local stack, owner account, configuration and test commands. See [production readiness](docs/PRODUCTION-READINESS.md) for the explicit release blockers.
 
-Visual preview: https://meno-studio-by-menocorp.sunnymedal.chatgpt.site
-
-Hosted studio app: append `/studio/` to the hosted preview. The hosted preview is static: Rust services, credentials, accounts and payments run locally. The functional admin is the separate Next.js app at `http://localhost:3001`, not the hosted Site. For local run commands, see [Local apps](#local-apps).
-
-A reference-photo-first creative studio, a marketing website, Meno Control, and a Rust backend. **This is a development build, not a finished signed virtual camera product.**
+The product has four clear surfaces: the public website at `/`, the web studio at `/studio/`, the Tauri desktop app, and the restricted Meno Control admin. Rust owns the API and database behavior. This is a development build, not a finished signed virtual-camera product.
 
 ## What works and what is pending
 
 | Component | Status |
 |---|---|
-| React/Tauri studio, camera preview, presets, prompt + reference image, mirror, original comparison | Implemented; browser tested with a fake camera |
-| Lucy 2.6 realtime via official Decart SDK 0.2.14 | Integrated; requires a temporary token or configured broker; no live Decart session was available for testing |
+| React/Tauri studio, MenoSwap-first output canvas, hideable camera input, prompt + reference image, mirror, original comparison | Implemented; live provider access requires a configured session |
+| Lucy 2.6 realtime via official Decart SDK 0.2.14 | Desktop standalone mode mints a short-lived session token directly from the user’s Decart API key; live provider access requires a valid key |
 | Rust capture → mocked HTTP transform → output sink | Integration tested, including slow transform and insufficient credit response |
 | Latest-frame backpressure | Single pending frame in Rust; one outstanding frame conversion / binary IPC write in Linux bridge |
 | Linux virtual camera | RGB24 negotiation + nonblocking v4l2loopback sink, binary WebRTC-to-Rust bridge implemented; real kernel/device and call-app testing pending |
@@ -26,43 +22,59 @@ A reference-photo-first creative studio, a marketing website, Meno Control, and 
 | Certificate pinning | **Pending**. Standard TLS verification is enabled; production backend mode and release desktop key minting are blocked |
 | Updater | Not enabled until an actual verification key and HTTPS endpoint are supplied; no unsigned update channel |
 
-## Product and business surfaces
+## Product surfaces
 
-- **Studio** at `/`: MenoSwap 1.0, reference-photo import with consent, seven edit categories, model-native WebRTC capture, atomic image/prompt updates, local preview, comparison, settings and guided onboarding.
-- **Website** at `/landing/`: follows the supplied editorial reference with full-screen looks, a Swiss grid, MenoCorp blue, GSAP/ScrollTrigger motion, interactive comparison, keyboard controls and reduced-motion handling. No artificial loading screen or hidden native cursor.
-- **Meno Control** at `http://localhost:3001`: separate **Next.js + shadcn/ui** app with server-rendered protected pages, administrator-only account/credit/licence actions, write-only encrypted provider key, pricing packs, prompt templates and audit log. The studio `/?admin=1` entry opens this console. See `admin/README.md` and `docs/SERVICES.md`; no default password exists.
+- **Public website** at `/`: the primary landing page, with editorial pages under `/landing/`. Studio calls to action open `/studio/`.
+- **Web studio** at `/studio/`: MenoSwap 1.0 is selected by default. The output canvas is the primary workspace; the input camera preview can be shown or hidden. Edit choices and prompts come from the Rust API.
+- **Desktop app**: Tauri opens the same studio in standalone mode by default. Users save their own Decart API key in the OS keychain; the app then talks directly to Decart without a Meno account, local backend, or Meno checkout.
+- **Meno Control** at `http://localhost:3001`: separate **Next.js + shadcn/ui** admin for accounts, credits, launch mode, integrations and audit records. The public launch setting can switch website calls to “Coming soon.” See `admin/README.md` and `docs/SERVICES.md`; no default password exists.
+
+## Repository map
+
+| Path | Responsibility |
+|---|---|
+| `web/src/`, `web/studio/` | React studio and its web entrypoint, shared with Tauri |
+| `web/landing/`, `web/index.html`, `scripts/site-pages.mjs` | Public website content, styling and generated editorial pages |
+| `tauri-app/` | Desktop shell, native commands, permissions and packaging |
+| `backend/`, `shared/` | Rust API, domain logic, database migrations and shared protocol definitions |
+| `admin/` | Restricted Next.js admin UI and authenticated API proxy |
+| `deployment/`, `compose.yaml`, `compose.data.yaml` | Nginx/Caddy edge, container images and local stack orchestration |
+| `docs/`, `tests/` | Product, operational and engineering documentation; existing verification assets |
 - **Business plan**: `docs/BUSINESS-PLAN.md`; brand rules: `docs/BRAND.md`; provider rights: `docs/PROVIDER-LICENSING.md`; customer legal drafts: `docs/legal/`.
 
 The customer-facing engine name is **MenoSwap 1.0**. Required provider disclosures remain in legal notices; the product does not claim to own the underlying model.
 
-## Run the studio
+## Run the web and studio
 
 Requires Node 24 LTS for build tooling, the Next.js admin and web preview. The backend is Rust. The admin server is outside the video path.
 
 ```sh
 npm ci
 npm run dev
-# http://localhost:4173
+# Public website: http://localhost:4173/
+# Studio:         http://localhost:4173/studio/
 ```
 
-Local demo requests your webcam only after **Start camera**. It applies CSS color filters, not AI. Microphone access is intentionally off. Sample portrait and effect tiles are illustrations; they are not live model output.
+The camera and microphone stay off until **Start camera**. MenoSwap 1.0 is the only desktop camera model; there is no local filter model. Sample portraits and effect tiles are illustrations, not live model output. Standalone desktop mode stores the user’s Decart API key in the OS keychain and sends it only to Decart’s HTTPS token endpoint. Live camera video and microphone audio go directly to Decart during a session; Meno does not record them.
 
-For calls, Meno can open WhatsApp contacts/call links and Telegram contacts/call invite links. Contact links open the conversation; start a one-to-one call inside WhatsApp or Telegram. Meno does not capture call audio. Settings can check microphone permission on request and immediately stops the test stream.
+Cloud sessions send video directly from the webview to Decart using WebRTC/LiveKit. No video passes through the Rust REST API. SDK telemetry is disabled and fonts/images are bundled locally. Decart service data handling remains governed by its policies. SDK error messages are not logged to prevent token leakage.
 
 Windows and macOS do not have a native Meno virtual-camera driver yet. To share Meno with a call app, install [OBS Studio](https://obsproject.com/download). On Windows, add Meno with **Window Capture**. On macOS, add **macOS Screen Capture** and grant OBS Screen Recording permission if prompted. Then click **Start Virtual Camera** in OBS and select **OBS Virtual Camera** in WhatsApp Desktop or Telegram Desktop video settings. If OBS does not show the start button, follow its [Virtual Camera troubleshooting guide](https://obsproject.com/kb/virtual-camera-troubleshooting). Choose the microphone in WhatsApp or Telegram; Meno and OBS Virtual Camera send video only. The optional [DroidCam OBS plugin](https://droidcam.app/obs/) and phone app bring phone video into OBS before OBS publishes the final scene.
 
 If WhatsApp Desktop does not list OBS Virtual Camera on Windows, Dev47's separate [DroidCam Virtual Output](https://obsproject.com/forum/resources/droidcam-virtual-output.1580/) plugin is an alternative. It requires both the OBS plugin and a separate signed Windows camera driver; it is optional, needs OS approval, and is distinct from the [DroidCam OBS source plugin](https://droidcam.app/obs/), which only brings a phone camera into OBS. Review the driver requirements before installing.
 
-To evaluate cloud processing: select **MenoSwap 1.0**, open Settings, enter a **short-lived Decart client token** in the evaluation session-token field, and start. The token is held only in memory. Never put a permanent Decart API key in that field. Image/prompt changes are applied with **Apply look**. Fast mode requests the SDK's higher-compute tier, described by Decart as 2× standard billing. Check current pricing in your Decart account.
+For desktop, set `MENO_SAAS_ENABLED=false` in `.env` (the default), launch Meno, and enter your Decart API key when prompted. **Save and verify** checks the key with Decart and stores it in the OS keychain. Then choose a camera and microphone, add a reference portrait, and start. Prompt refinement is enabled by default. The app shows internet and Decart connection status. Audio monitoring is off by default; use headphones if you turn it on.
 
-**Cloud video is transmitted directly from the webview to Decart using WebRTC/LiveKit.** No video passes through the Rust REST API. SDK telemetry is disabled and fonts/images are bundled locally. Decart service data handling remains governed by its policies. SDK error messages are not logged to prevent token leakage.
+`MENO_SAAS_ENABLED=true` selects the existing account and credit-based SaaS interface. Recurring subscription checkout is not implemented yet; keep this false for the standalone desktop app.
 
 ## Local apps
 
 | App | Command | URL |
 |---|---|---|
-| Studio (main app) | `npm run dev` | http://localhost:4173 |
-| First-look marketing site | `npm run preview:first-look` | http://localhost:4174 |
+| Public website | `npm run dev` | http://localhost:4173/ |
+| Web studio | `npm run dev` | http://localhost:4173/studio/ |
+| Meno Control | `npm run admin:dev` | http://localhost:3001 |
+| Edge routes (optional) | `npm run stack -- edge` | `https://meno.localhost`, `https://control.meno.localhost`, `https://api.meno.localhost` |
 
 `npm run preview` serves the built studio app on http://localhost:4175 (use after `npm run build`).
 

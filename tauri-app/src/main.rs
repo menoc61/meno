@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use meno_api_client::{Cache, Job, KeychainToken, TokenProvider};
+use meno_api_client::{Cache, Job};
 use meno_core::VirtualCameraSink;
 use std::{
     sync::{Arc, Mutex},
@@ -29,19 +29,68 @@ async fn delete_api_token() -> Result<(), String> {
         .map_err(safe_error)
 }
 #[tauri::command]
-async fn create_realtime_token() -> Result<serde_json::Value, String> {
-    let token = tauri::async_runtime::spawn_blocking(|| KeychainToken.token())
-        .await
-        .map_err(safe_error)?
+async fn has_api_token() -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let entry = keyring::Entry::new("com.menocorp.meno", "provider-api-key")
+            .map_err(safe_error)?;
+        match entry.get_password() {
+            Ok(_) => Ok(true),
+            Err(keyring::Error::NoEntry) => Ok(false),
+            Err(_) => Err("Could not access the OS keychain.".to_string()),
+        }
+    })
+    .await
+    .map_err(safe_error)?
+}
+async fn mint_realtime_token(api_key: &str) -> Result<serde_json::Value, String> {
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(15))
+        .build()
         .map_err(safe_error)?;
-    // Release token minting requires an explicit opt-in until provider certificate pin rotation is provisioned.
-    if !cfg!(debug_assertions) {
-        return Err("Release token minting is disabled until certificate pinning is provisioned. Use a temporary client token for evaluation.".into());
+    let response = client
+        .post("https://api.decart.ai/v1/client/tokens")
+        .header("X-API-KEY", api_key)
+        .json(&serde_json::json!({
+            "expiresIn": 60,
+            "allowedModels": ["lucy-2.6"],
+            "constraints": {"realtime": {"maxSessionDuration": 120}}
+        }))
+        .send()
+        .await
+        .map_err(|_| "Meno: Could not reach Decart. Check your internet connection.".to_string())?;
+    let status = response.status();
+    if !status.is_success() {
+        return Err(match status.as_u16() {
+            401 | 403 => "Meno: Decart rejected this API key. Check the key and account access.".to_string(),
+            429 => "Meno: Decart is receiving too many requests. Wait a moment and retry.".to_string(),
+            _ => format!("Meno: Decart could not start a session (HTTP {}).", status.as_u16()),
+        });
     }
-    let response=reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(10)).build().map_err(safe_error)?
- .post("https://api.decart.ai/v1/client/tokens").header("X-API-KEY",token).json(&serde_json::json!({"expiresIn":60,"allowedModels":["lucy-2.6"],"constraints":{"realtime":{"maxSessionDuration":120}}})).send().await.map_err(safe_error)?.error_for_status().map_err(safe_error)?;
-    let value: serde_json::Value = response.json().await.map_err(safe_error)?;
+    let value: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|_| "Meno: Decart returned an unreadable response.".to_string())?;
+    if !value.get("apiKey").and_then(serde_json::Value::as_str).is_some_and(|key| !key.is_empty()) {
+        return Err("Meno: Decart did not return a session token.".into());
+    }
     Ok(serde_json::json!({"apiKey":value["apiKey"],"expiresAt":value["expiresAt"]}))
+}
+#[tauri::command]
+async fn create_realtime_token() -> Result<serde_json::Value, String> {
+    let api_key = tauri::async_runtime::spawn_blocking(|| {
+        keyring::Entry::new("com.menocorp.meno", "provider-api-key")
+            .map_err(safe_error)?
+            .get_password()
+            .map_err(|error| match error {
+                keyring::Error::NoEntry => "Meno: Add your Decart API key in Settings.".to_string(),
+                _ => "Meno: Could not access the OS keychain.".to_string(),
+            })
+    })
+        .await
+        .map_err(safe_error)??;
+    mint_realtime_token(&api_key).await
 }
 #[tauri::command]
 fn driver_status() -> meno_virtual_camera::DriverStatus {
@@ -490,6 +539,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             save_api_token,
             delete_api_token,
+            has_api_token,
             create_realtime_token,
             driver_status,
             get_job_history,

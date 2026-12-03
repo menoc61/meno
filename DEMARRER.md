@@ -24,10 +24,12 @@ npm run owner
 
 | Application | Adresse locale |
 |---|---|
-| Studio | http://localhost:4173 |
-| Site vitrine | http://localhost:4173/landing/ |
+| Site vitrine | http://localhost:4173/ |
+| Studio web | http://localhost:4173/studio/ |
 | Meno Control | http://localhost:3001 |
 | API Rust | http://127.0.0.1:4318/health |
+
+Le profil edge optionnel expose les trois services avec Caddy : `npm run stack -- edge`. Il utilise `https://meno.localhost`, `https://control.meno.localhost` et `https://api.meno.localhost`. Le profil local sans edge reste limité à la boucle locale.
 
 Utiliser exactement `localhost` pour le navigateur : l’origine attendue de l’admin et du courtier vidéo est vérifiée. Toutes les entrées publiées par Compose sont limitées à la boucle locale. Ce profil est destiné à l’évaluation sur votre machine.
 
@@ -38,18 +40,23 @@ npm run stack -- down
 
 L’arrêt conserve les volumes. Ne pas supprimer les volumes pour « réinitialiser » une installation contenant des données à conserver. Sauvegarder `.local/meno.env` de façon confidentielle : perdre la clé de chiffrement rend les identifiants chiffrés illisibles. Ne jamais joindre ce fichier à un message ni à un ZIP public.
 
-## 2. Première utilisation du studio
+## 2. Première utilisation du studio web
 
-1. Suivre l’accueil, puis choisir **Try free preview** : aucun achat requis pour explorer l’interface.
+1. Ouvrir le studio web. **MenoSwap 1.0** est sélectionné par défaut ; l’écran principal donne la priorité à la sortie. Le bouton en haut du canevas affiche ou masque la vidéo d’entrée.
 2. Dans **Character swap**, importer un portrait net d’une seule personne et confirmer votre autorisation d’utiliser son apparence. La photo de référence guide l’apparence ; votre caméra fournit les mouvements.
-3. Démarrer la caméra, choisir un effet et ajuster le prompt. Le mode local applique des filtres de couleur, sans transformation IA ni envoi vidéo.
-4. Pour une transformation cloud réelle, configurer le fournisseur comme décrit ci-dessous, choisir **MenoSwap 1.0**, puis démarrer. Le moteur suit les spécifications officielles 1280 × 720, jusqu’à 30 images/s. La connexion, le premier résultat et la ressemblance doivent être évalués avec une vraie session.
-5. Appliquer les changements avec **Apply look**. Le mode Fast coûte deux fois le tarif standard publié. **Stop** coupe la session ; regarder l’original n’interrompt pas une génération active.
+3. Démarrer la caméra pour ouvrir une session MenoSwap. Le modèle utilise 1280 × 720, jusqu’à 30 images/s. L’accès fournisseur et le résultat doivent être évalués avec une vraie session.
+4. Ajuster le prompt et appliquer les changements avec **Apply look**. Le mode Fast utilise le niveau de calcul supérieur du fournisseur. **Stop** coupe la session ; afficher l’original n’interrompt pas une génération active.
 6. La sortie caméra virtuelle est actuellement implémentée pour **Linux/v4l2loopback** et nécessite une validation matérielle. Les composants Windows et macOS restent à développer. Voir [README.md](README.md) pour les étapes système.
 
 Les images d’effets sont des illustrations générées pour la marque, pas des résultats mesurés du modèle. Aucune fidélité parfaite ou latence garantie n’est annoncée.
 
-## 3. Configurer le fournisseur dans l’admin
+## 3. Utiliser l’application de bureau sans compte Meno
+
+Le mode bureau autonome est le mode par défaut et ne dépend pas du backend Meno ni de Docker. Dans `.env`, laisser `MENO_SAAS_ENABLED=false`. Lancer `npm run desktop`. Au premier démarrage, saisir sa propre clé API Decart ; **Save and verify** la teste puis la stocke dans le trousseau système. Ensuite, choisir la caméra et le microphone, ajouter le portrait de référence et démarrer. L’application indique l’état Internet et Decart. Le micro est demandé au démarrage ; le contrôle Audio reste désactivé tant que l’utilisateur ne l’active pas.
+
+La vidéo et l’audio du micro sont envoyés directement à Decart pendant la session. Meno ne les enregistre pas. Chaque personne qui utilise l’application doit disposer de sa propre clé API Decart. Le mode SaaS historique (`MENO_SAAS_ENABLED=true`) conserve les écrans de compte et de crédits ; les abonnements récurrents ne sont pas encore branchés.
+
+## 4. Configurer le fournisseur dans l’admin web
 
 Se connecter à Meno Control avec le compte propriétaire, ouvrir **Integrations**, saisir la clé et cliquer sur **Save encrypted key**. La clé est chiffrée en AES-256-GCM dans PostgreSQL et n’est jamais relue par le navigateur. L’événement de rotation ne contient pas sa valeur.
 
@@ -57,7 +64,7 @@ Le courtier local est activé dans la configuration d’évaluation. Il autorise
 
 Le nom commercial affiché est **MenoSwap 1.0**. Les mentions légales gardent les informations exactes sur les sous-traitants. Voir [PROVIDER-LICENSING.md](docs/PROVIDER-LICENSING.md) pour les droits contractuels à obtenir avant de vendre le service.
 
-## 4. Gérer les comptes et crédits
+## 5. Gérer les comptes et crédits
 
 Meno Control permet de consulter les soldes, ajuster les crédits avec motif et idempotence, accorder/révoquer une licence, suspendre/restaurer un compte, modifier les packs et prompts, et consulter l’audit. Les listes sont limitées aux 100 derniers éléments ; la recherche filtre ces éléments chargés.
 
@@ -65,7 +72,7 @@ Les prix proposés sont documentés dans [BUSINESS-PLAN.md](docs/BUSINESS-PLAN.m
 
 Stripe peut être configuré **en mode test uniquement**, via `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et `MENO_PUBLIC_ORIGIN` dans la configuration serveur. L’origine de retour doit être HTTPS ; une redirection de test locale exige donc un tunnel HTTPS explicitement configuré par l’opérateur. Après une modification, recréer le service API avec `npm run stack -- up`. Seul un webhook signé et correspondant à un achat payé crédite le compte ; une page de retour ne suffit pas.
 
-## 5. Développement sans reconstruire les images
+## 6. Développement sans reconstruire les images
 
 Installer Rust stable, Node.js 24, PostgreSQL 17 et Redis 7. Le profil `compose.data.yaml` fournit seulement des données de test. Il utilise des identifiants de développement connus et ne doit jamais être publié. Ne pas mélanger ses volumes avec ceux de `compose.yaml`.
 
@@ -78,9 +85,9 @@ npm run dev
 
 Dans d’autres terminaux, lancer le backend avec `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` et les clés d’évaluation indiquées dans `.env.example`, puis l’admin avec les variables d’`admin/.env.example`. Les fichiers `.env.example` sont des inventaires ; le backend ne charge pas automatiquement un fichier `.env`. Les variables doivent être injectées dans l’environnement. `npm --prefix admin start` nécessite d’abord `npm run admin:build`.
 
-Pour le desktop : `npm run desktop` après installation des dépendances système décrites dans README. La configuration du desktop local utilise `http://127.0.0.1:4318`. Son ouverture de l’admin utilise `MENO_ADMIN_ORIGIN` à la compilation ou `http://localhost:3001` en debug. Les appels permanents du desktop release sont bloqués dans cette version d’évaluation en attente des pins TLS.
+Pour développer le desktop : `npm run desktop` après installation des dépendances système décrites dans README. Le mode autonome utilise la clé Decart du trousseau et se connecte directement au fournisseur. Les fonctions historiques de compte/administration restent soumises à une API Meno configurée.
 
-## 6. Vérifications reproductibles
+## 7. Vérifications reproductibles
 
 Sur une **base de test dédiée**, services de développement arrêtés :
 

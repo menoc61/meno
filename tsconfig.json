@@ -18,11 +18,11 @@
     "strict": true,
     "paths": {
       "@/*": [
-        "./src/*"
+        "./web/src/*"
       ]
     }
   },
   "include": [
-    "src"
+    "web/src"
   ]
 }

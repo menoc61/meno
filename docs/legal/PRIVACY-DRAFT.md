@@ -1,6 +1,6 @@
 # Meno privacy and data-processing notice — draft
 
-Local preview: camera frames remain on the user's device in local demo mode. Microphone capture is off. The Meno app does not intentionally record video or enable SDK telemetry. The marketing site uses user-started, licensed stock footage; it does not upload visitor camera media.
+Camera capture starts only after the user chooses to start a MenoSwap session. Live camera frames and selected reference images are sent to the configured processing provider. Microphone capture is off. The Meno app does not intentionally record video or enable SDK telemetry. The marketing site uses user-started, licensed stock footage; it does not upload visitor camera media.
 
 Cloud sessions: camera video, prompts and any reference portrait are sent to Decart for processing. Provider handling, retention and any training rights must be evaluated under the actual order form, [API terms](https://docs.platform.decart.ai/resources/api-terms) and [DPA](https://docs.platform.decart.ai/resources/dpa), not assumed to be zero-retention. The current public terms contain broad input/output-use clauses. Obtain an appropriate agreement and informed notices before processing sensitive or confidential material.
 

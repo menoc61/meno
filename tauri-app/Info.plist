@@ -1,1 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>NSCameraUsageDescription</key><string>Meno uses your camera for live video effects when you start a session.</string></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>NSCameraUsageDescription</key><string>Meno uses your camera for live video effects when you start a session.</string><key>NSMicrophoneUsageDescription</key><string>Meno uses your microphone to keep your voice in sync with transformed video while a session is active.</string></dict></plist>

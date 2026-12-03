@@ -4,7 +4,7 @@ import {checkOrigin,jsonBody,failure,ServiceError} from '@/lib/security';
 import {csvCell} from '@/lib/csv';
 export const runtime='nodejs';
 const routes:{method:string;pattern:RegExp;prefix:string}[]=[
- {method:'GET',pattern:new RegExp('^(overview|accounts|integrations|audit|packs|finance|notifications|provider-balance)$'),prefix:'/api/v1/admin/'},
+ {method:'GET',pattern:new RegExp('^(overview|accounts|integrations|audit|packs|finance|notifications|provider-balance|launch-settings)$'),prefix:'/api/v1/admin/'},
  {method:'GET',pattern:new RegExp('^finance/export$'),prefix:'/api/v1/admin/'},
  {method:'GET',pattern:new RegExp('^accounts/[a-f0-9-]{36}/finance$'),prefix:'/api/v1/admin/'},
  {method:'GET',pattern:new RegExp('^capabilities$'),prefix:'/api/v1/'},
@@ -15,7 +15,8 @@ const routes:{method:string;pattern:RegExp;prefix:string}[]=[
  {method:'POST',pattern:new RegExp('^notifications/[a-f0-9-]{36}/read$'),prefix:'/api/v1/admin/'},
  {method:'PUT',pattern:new RegExp('^accounts/[a-f0-9-]{36}/(license|suspension)$'),prefix:'/api/v1/admin/'},
  {method:'PUT',pattern:new RegExp('^integrations/video-key$'),prefix:'/api/v1/admin/'},
- {method:'PUT',pattern:new RegExp('^(packs|templates)/[a-z0-9-]{1,64}$'),prefix:'/api/v1/admin/'}
+ {method:'PUT',pattern:new RegExp('^(packs|templates)/[a-z0-9-]{1,64}$'),prefix:'/api/v1/admin/'},
+ {method:'PUT',pattern:new RegExp('^launch-settings$'),prefix:'/api/v1/admin/'}
 ];
 async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   try {

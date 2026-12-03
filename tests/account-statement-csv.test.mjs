@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {csvCell} from '../src/csv.ts';
+import {csvCell} from '../web/src/csv.ts';
 
 test('account statement cells quote commas and double embedded quotes',()=>{
   assert.equal(csvCell('Credit pack, starter'), '"Credit pack, starter"');

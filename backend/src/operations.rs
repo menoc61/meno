@@ -41,6 +41,8 @@ async fn lock_idempotency_key(
 
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .route("/api/v1/public/launch-status", get(public_launch_status))
+        .route("/api/v1/admin/launch-settings", get(admin_launch_settings).put(update_launch_settings))
         .route("/api/v1/me/activity", get(my_activity))
         .route("/api/v1/me/activity/export", get(my_activity_export))
         .route("/api/v1/me/notifications", get(my_notifications))
@@ -105,6 +107,103 @@ fn idempotency_key(h: &HeaderMap) -> ApiResult<&str> {
         return Err(ApiError(StatusCode::BAD_REQUEST, "invalid idempotency key"));
     }
     Ok(key)
+}
+
+#[derive(Deserialize)]
+struct LaunchSettingsChange {
+    prelaunch: bool,
+    reason: String,
+}
+
+async fn launch_status(pool: &PgPool) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar("SELECT prelaunch FROM site_launch_settings WHERE id=1")
+        .fetch_one(pool)
+        .await
+}
+
+async fn public_launch_status(
+    State(s): State<AppState>,
+) -> ApiResult<Json<serde_json::Value>> {
+    let prelaunch = launch_status(&s.pool).await.map_err(unavailable)?;
+    Ok(Json(serde_json::json!({"prelaunch": prelaunch})))
+}
+
+async fn admin_launch_settings(
+    State(s): State<AppState>,
+    h: HeaderMap,
+) -> ApiResult<Json<serde_json::Value>> {
+    require_admin(&s, &h).await?;
+    let row = sqlx::query(
+        "SELECT prelaunch, updated_at::text AS updated_at FROM site_launch_settings WHERE id=1",
+    )
+    .fetch_one(&s.pool)
+    .await
+    .map_err(unavailable)?;
+    Ok(Json(serde_json::json!({
+        "prelaunch": row.try_get::<bool, _>("prelaunch").map_err(unavailable)?,
+        "updated_at": row.try_get::<String, _>("updated_at").map_err(unavailable)?,
+    })))
+}
+
+async fn update_launch_settings(
+    State(s): State<AppState>,
+    h: HeaderMap,
+    Json(change): Json<LaunchSettingsChange>,
+) -> ApiResult<StatusCode> {
+    let actor = require_admin(&s, &h).await?;
+    let reason = change.reason.trim();
+    if !(5..=500).contains(&reason.len()) {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "reason must be 5 to 500 characters",
+        ));
+    }
+    let key = idempotency_key(&h)?;
+    let request_hash = hex::encode(Sha256::digest(
+        serde_json::to_vec(&serde_json::json!({
+            "prelaunch": change.prelaunch,
+            "reason": reason,
+        }))
+        .map_err(unavailable)?,
+    ));
+    let mut tx = s.pool.begin().await.map_err(unavailable)?;
+    if let Some(previous) = sqlx::query_scalar::<_, String>(
+        "SELECT request_hash FROM admin_audit WHERE actor=$1 AND idempotency_key=$2",
+    )
+    .bind(actor)
+    .bind(key)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(unavailable)?
+    {
+        if previous != request_hash {
+            return Err(ApiError(
+                StatusCode::CONFLICT,
+                "idempotency key was used for another operation",
+            ));
+        }
+        return Ok(StatusCode::NO_CONTENT);
+    }
+    sqlx::query(
+        "UPDATE site_launch_settings SET prelaunch=$1, updated_at=now(), updated_by=$2 WHERE id=1",
+    )
+    .bind(change.prelaunch)
+    .bind(actor)
+    .execute(&mut *tx)
+    .await
+    .map_err(unavailable)?;
+    sqlx::query(
+        "INSERT INTO admin_audit(actor,action,reason,idempotency_key,request_hash) VALUES($1,'launch.prelaunch.updated',$2,$3,$4)",
+    )
+    .bind(actor)
+    .bind(reason)
+    .bind(key)
+    .bind(request_hash)
+    .execute(&mut *tx)
+    .await
+    .map_err(unavailable)?;
+    tx.commit().await.map_err(unavailable)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Notification data committed with its source event.

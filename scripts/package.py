@@ -14,17 +14,17 @@ args = parser.parse_args()
 out = args.output.resolve()
 
 if args.include_dist and not all(
-    (root / 'dist' / entry).is_file() for entry in ('index.html', 'landing/index.html')
+    (root / 'dist' / entry).is_file() for entry in ('index.html', 'studio/index.html', 'landing/faq/index.html')
 ):
     parser.error('--include-dist requires a completed npm run build')
 directories = {'.agents', 'marketing', 'admin', 'backend', 'branding', 'crates', 'shared', 'tauri-app', 'docs', 'deployment',
-               'scripts', 'tests', 'src', 'public', 'landing', '.github', '.sqlx'}
+               'scripts', 'tests', 'web', '.github', '.sqlx'}
 if args.include_dist:
     directories.add('dist')
 root_files = {'Cargo.toml', 'Cargo.lock', 'package.json', 'package-lock.json', 'README.md',
               'DEMARRER.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'compose.yaml',
               'compose.data.yaml', '.env.example', '.gitignore', '.dockerignore',
-              'index.html', 'components.json', 'vite.config.ts', 'tsconfig.json', 'playwright.config.ts',
+              'components.json', 'vite.config.ts', 'tsconfig.json', 'playwright.config.ts',
               'skills-lock.json'}
 excluded = {'node_modules', '.git', '.next', 'target', '.local', 'work', 'test-results',
             'playwright-report', '__pycache__', 'legacy-tests'}
