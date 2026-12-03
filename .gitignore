@@ -1,6 +1,7 @@
 target/
 node_modules/
 dist/
+web/public/notices/
 *.db*
 *.sqlite
 .env

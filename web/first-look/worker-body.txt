@@ -7,7 +7,7 @@ export default {
    const config=Response.json({contactEmail:/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contactEmail)?contactEmail:null},{headers:{'Cache-Control':'no-store'}});
    return request.method==='HEAD'?new Response(null,{headers:config.headers}):config;
   }
-  const name=path==='/'?'index.html':(path==='/model'||path==='/model/')?'model.html':(path==='/mission'||path==='/mission/')?'mission.html':(path==='/contact'||path==='/contact/')?'contact.html':(path==='/privacy'||path==='/privacy/')?'privacy.html':path.slice(1);
+  const name=path==='/'?'index.html':(path==='/model'||path==='/model/')?'model.html':(path==='/mission'||path==='/mission/')?'mission.html':(path==='/contact'||path==='/contact/')?'contact.html':(path==='/privacy'||path==='/privacy/')?'privacy.html':(path==='/third-party-notices'||path==='/third-party-notices/')?'third-party-notices.html':path.slice(1);
   if(!Object.hasOwn(files,name))return new Response('Page not found',{status:404});
   const [type,base64]=files[name];
   const data=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));

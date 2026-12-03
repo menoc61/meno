@@ -252,6 +252,13 @@ html:has(.onboarding),html:has(.modal-backdrop){overflow:hidden;height:100%}body
 .settings-key-actions{display:flex;align-items:center;gap:14px;margin-top:10px}.settings-key-actions .button{min-height:34px;padding:0 11px;font-size:9px}
 .settings-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
 .settings-footer>span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px}.settings-footer>span svg{color:#5bc99d}
+.settings-notices-link{display:grid;gap:3px;text-align:left;color:#9bb9e4;font-size:9px;line-height:1.25}.settings-notices-link small{color:var(--muted);font-size:8px}
+.third-party-dialog{width:min(800px,calc(100vw - 40px));max-height:92vh;padding:30px}
+.notices-download{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;color:#9dc3ff;font-size:10px}
+.notices-document{max-height:52vh;overflow:auto;padding:19px 20px;border:1px solid var(--line);border-radius:10px;background:#0c1422;scrollbar-color:#3c5275 transparent}
+.notices-document h3{margin:0 0 15px;color:var(--text);font-size:16px}.notices-document h4{margin:24px 0 8px;color:#d8e5fa;font-size:12px}.notices-document h5{margin:17px 0 7px;color:#c4d3ea;font-size:11px}
+.notices-document p,.notices-document li{color:var(--sub);font-size:10px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-line}.notices-document p{margin:9px 0}.notices-document ul{padding-left:18px}.notices-document a,.notices-error a{color:#8ebcff;text-decoration:underline;text-underline-offset:2px}.notices-document code{padding:2px 4px;border-radius:4px;background:#1a2639;color:#d2e0f4;font-size:9px}
+.notices-loading,.notices-error{font-size:11px;line-height:1.7;color:var(--muted)}.notices-error{color:#e4a3b2}.notices-dialog-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.notices-dialog-footer span{color:var(--muted);font-size:9px}
 @keyframes settings-section-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
 
@@ -260,7 +267,7 @@ html:has(.onboarding),html:has(.modal-backdrop){overflow:hidden;height:100%}body
 .obs-steps{display:grid;gap:10px;margin:13px 0 0;padding-left:20px}.obs-steps li{padding-left:3px;color:#78aaff}.obs-steps li>strong{color:var(--sub);font-size:10px}.obs-steps p{margin:4px 0 7px}.obs-steps .button{min-height:32px;padding:0 10px;font-size:9px}
 .droidcam-note{margin-top:13px;padding:11px;border:1px solid #29394d;border-radius:6px;background:#0c1421}.droidcam-note>strong{color:var(--sub);font-size:9px}.droidcam-note p{margin:5px 0}.droidcam-note .text-button{display:flex;align-items:center;gap:5px;max-width:100%;margin:6px 0 0;text-align:left;color:#91bcf5;font-size:9px}.droidcam-install-steps{margin:8px 0;padding-left:19px}.droidcam-install-steps li{padding:4px 0 4px 3px}
 .obs-audio-note{margin:12px 0 0;padding-top:11px;border-top:1px solid #ffffff12}.obs-audio-note b{color:#aebdd2}
-@media(max-width:620px){.studio-settings-dialog{width:calc(100vw - 20px);max-height:92vh;padding:22px 18px 16px}.settings-scroll{max-height:63vh}.settings-footer>span{max-width:55%}}
+@media(max-width:620px){.studio-settings-dialog{width:calc(100vw - 20px);max-height:92vh;padding:22px 18px 16px}.settings-scroll{max-height:63vh}.settings-footer{flex-wrap:wrap}.settings-footer>span{max-width:42%}.settings-notices-link{margin-right:auto}.third-party-dialog{width:calc(100vw - 20px);padding:22px 18px 16px}.notices-document{max-height:52vh;padding:15px 13px}}
 @media(prefers-reduced-motion:reduce){.settings-section,.settings-brand img,.settings-switch-track,.settings-switch-track>span{animation:none;transition:none}}
 
 .skip-link{position:absolute;left:12px;top:8px;z-index:100;padding:9px 12px;border-radius:6px;background:#fff;color:#091322;transform:translateY(-150%)}
@@ -345,3 +352,91 @@ html:has(.onboarding),html:has(.modal-backdrop){overflow:hidden;height:100%}body
 .desktop-simple audio{display:none}
 @media(max-width:1050px){.desktop-simple .studio-layout{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}.desktop-simple .preview-scene{min-height:350px}.capture-devices .microphone-select>select{width:140px}}
 @media(max-width:760px){.desktop-simple .topbar{padding:0 15px}.desktop-simple .connection-pill{font-size:0;padding:0 8px;min-width:27px;justify-content:center}.desktop-simple .connection-pill>span{width:7px;height:7px}.desktop-simple .desktop-settings-button{font-size:0;width:33px;justify-content:center;padding:0}.desktop-simple main{padding:18px 14px 30px}.desktop-simple .studio-layout{grid-template-columns:1fr}.desktop-simple .preview-scene{min-height:clamp(240px,60vw,440px)}.desktop-simple .effects-panel{order:2}.capture-devices{flex-wrap:wrap}.capture-devices>label>select,.capture-devices .microphone-select>select{width:min(38vw,190px)}.desktop-simple .preview-footer{flex-wrap:wrap}.desktop-simple .top-right{gap:6px}}
+
+/* Desktop setup stays readable with a fixed action row and one scroll region. */
+.desktop-settings-dialog{display:flex;flex-direction:column;width:min(680px,calc(100vw - 32px));max-height:min(88dvh,820px);padding:25px 28px 18px}
+.desktop-simple .desktop-settings-dialog{width:min(680px,calc(100vw - 32px))}
+.desktop-settings-dialog .settings-header{flex:none;padding-bottom:14px}
+.desktop-settings-dialog .settings-brand{margin-bottom:10px}
+.desktop-settings-dialog .settings-header h2{font-size:clamp(21px,2.4vw,25px)}
+.desktop-settings-dialog .settings-header>p{font-size:12px;line-height:1.55}
+.desktop-settings-dialog .settings-scroll{flex:1 1 auto;min-height:0;max-height:none;padding:2px 6px 8px 0}
+.desktop-settings-dialog .settings-section{margin-top:11px;padding:13px 14px}
+.desktop-settings-dialog .settings-section-heading{margin-bottom:10px}
+.desktop-settings-dialog .settings-section-heading h3{font-size:13px}
+.desktop-settings-dialog .settings-section-heading p{font-size:11px}
+.desktop-settings-dialog .settings-section .field{font-size:11px}
+.desktop-settings-dialog .settings-section .field input,.desktop-settings-dialog .settings-section .field select{height:42px;font-size:12px}
+.desktop-settings-dialog .settings-footer{flex:none;gap:12px;margin-top:8px;padding-top:12px}
+.desktop-settings-dialog .settings-footer .button.apply{width:auto;min-width:92px;max-width:120px;flex:none;height:38px;margin-top:0;padding:0 14px}
+.desktop-settings-dialog .settings-footer>span{font-size:10px}
+.desktop-settings-dialog .settings-notices-link{font-size:10px}
+.desktop-settings-dialog .settings-notices-link small{font-size:9px}
+.settings-key-status{display:flex;align-items:center;gap:11px;min-height:58px;padding:11px 12px;border:1px solid var(--line);border-radius:7px;background:#0c1523}
+.settings-key-status>.status-dot{flex:none}
+.settings-key-status>span:nth-child(2){display:grid;min-width:0;gap:4px;flex:1}
+.settings-key-status strong{color:var(--text);font-size:12px;font-weight:650}
+.settings-key-status small{color:var(--muted);font-size:10px}
+.settings-key-status .button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;font-size:10px}
+.status-dot.is-error{background:#e17474;box-shadow:0 0 0 3px #e1747420}
+.status-dot.is-pending{background:#e9b85d;box-shadow:0 0 0 3px #e9b85d20}
+.desktop-settings-dialog .settings-key-actions{gap:18px;margin-top:12px}
+.desktop-settings-dialog .settings-key-actions .text-button{margin:0;font-size:11px}
+.desktop-settings-dialog .danger-text{color:#e49a9a}
+.desktop-settings-dialog .settings-api-status{font-size:11px;line-height:1.5}
+.settings-privacy-note{display:flex;align-items:flex-start;gap:9px;margin:12px 1px 4px;color:var(--muted);font-size:11px;line-height:1.55}
+.settings-privacy-note svg{flex:none;color:#80b4ff}
+.desktop-fast-mode{margin-top:14px;padding:13px 12px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.desktop-fast-mode>div{display:flex;align-items:center;gap:10px}
+.desktop-fast-mode>div>svg{color:#80b4ff}
+.desktop-fast-mode strong,.desktop-fast-mode small{display:block}
+.desktop-fast-mode strong{color:var(--text);font-size:11px}
+.desktop-fast-mode small{margin-top:4px;color:var(--muted);font-size:9px}
+.scene-ambient-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;filter:saturate(.8) contrast(1.03);pointer-events:none}
+.preview-scene:has(.scene-ambient-video)::after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,#07111a35 0%,#07111a1c 40%,#07111a85 100%)}
+.output-empty-state .sample-disclaimer{color:#d7e4f7;font-size:10px}
+.call-apps-strip{display:grid;gap:10px;margin-top:12px;padding:14px 15px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.call-apps-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.call-apps-heading .eyebrow{font-size:8px;letter-spacing:1.4px}
+.call-apps-heading h2{margin:4px 0 0;color:var(--text);font-family:'Manrope Variable',sans-serif;font-size:14px;letter-spacing:-.2px}
+.call-apps-heading>.text-button{flex:none;margin:0;font-size:10px}
+.call-apps-list{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.call-apps-list li{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 10px;border:1px solid #34445e;border-radius:999px;background:#101a2a;color:#d7e2f2;font-size:10px;font-weight:600}
+.call-app-icon{display:grid;width:20px;height:20px;place-items:center;flex:none}
+.call-app-icon svg{display:block;width:18px;height:18px}
+.call-apps-status{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--sub);font-size:11px;line-height:1.5}
+.call-apps-status .status-dot{flex:none;margin-top:4px}
+.call-apps-disclaimer{margin:0;color:var(--muted);font-size:9px;line-height:1.45}
+.call-apps-strip button:focus-visible,.desktop-fast-mode button:focus-visible,.desktop-settings-dialog button:focus-visible,.desktop-settings-dialog input:focus-visible,.desktop-settings-dialog select:focus-visible{outline:2px solid #80b4ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.scene-ambient-video{display:none}}
+@media(max-width:620px){.desktop-settings-dialog{max-height:92dvh;padding:20px 17px 15px}.desktop-settings-dialog .settings-scroll{max-height:none}.desktop-settings-dialog .settings-footer{flex-wrap:wrap}.desktop-settings-dialog .settings-footer>span{max-width:none}.desktop-settings-dialog .settings-notices-link{margin-right:auto}.settings-key-status{flex-wrap:wrap}.settings-key-status .button{margin-left:28px}.call-apps-strip{padding:12px}.call-apps-list{gap:6px}.call-apps-list li{padding:0 8px;font-size:9px}}
+
+/* Bring desktop controls and helper text up to comfortable reading sizes. */
+.desktop-simple .page-heading .eyebrow{font-size:10px;letter-spacing:1.8px}
+.desktop-simple .page-heading p{font-size:13px;line-height:1.6}
+.desktop-simple .simple-model-label{font-size:12px}
+.desktop-simple .connection-pill{font-size:10px}
+.desktop-simple .source-tag{font-size:9px}
+.desktop-simple .preview-tools{font-size:10px}
+.desktop-simple .preview-tools button{min-width:32px;min-height:32px}
+.desktop-simple .preview-footer{font-size:11px}
+.desktop-simple .capture-devices>label>select{min-height:36px;font-size:10px}
+.desktop-simple .transport-info>div>strong{font-size:12px}
+.desktop-simple .transport-info>div>span{font-size:10px}
+.desktop-simple .panel-subtitle{font-size:12px}
+.desktop-simple .reference-heading>span{font-size:12px}
+.desktop-simple .reference-heading b{font-size:9px}
+.desktop-simple .reference-drop strong{font-size:12px}
+.desktop-simple .reference-drop>label small,.desktop-simple .reference-consent span{font-size:9px;line-height:1.55}
+.desktop-simple .swap-guidance p{font-size:10px;line-height:1.6}
+.desktop-simple .prompt-heading{margin:20px 0 9px}
+.desktop-simple .prompt-heading label{font-size:12px}
+.desktop-simple .prompt-heading span{font-size:8px}
+.desktop-simple .prompt-box textarea{min-height:94px;font-size:12px;line-height:1.6;color:#c4d2e7}
+.desktop-simple .prompt-box textarea::placeholder{color:#8092ad}
+.desktop-simple .prompt-box>div{font-size:10px}
+.desktop-simple .upload-label{min-height:28px;font-size:10px;color:#9cb6d9}
+.desktop-simple .prompt-refinement{font-size:10px;color:#a2b5cf}
+.desktop-simple .prompt-refinement input{width:14px;height:14px}
+.desktop-simple .prompt-refinement>span{font-size:9px}
+.desktop-simple .studio-apply{height:40px;font-size:12px}

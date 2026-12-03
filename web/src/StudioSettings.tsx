@@ -1,7 +1,10 @@
+import { lazy, Suspense, useState } from 'react';
 import { Camera, Check, KeyRound, Monitor, RefreshCw, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import StudioDialog from './StudioDialog';
 import StudioAppearance, { type Theme } from './StudioAppearance';
 import { command, desktop } from './realtime';
+
+const ThirdPartyNoticesDialog = lazy(() => import('./ThirdPartyNoticesDialog'));
 
 type CameraDevice = { deviceId: string; label: string };
 type ApiStatus = 'not-tested' | 'checking' | 'ready' | 'connecting' | 'connected' | 'error';
@@ -46,7 +49,11 @@ function SettingSwitch({ label, description, checked, onChange }: {
 }
 
 export default function StudioSettings(props: Props) {
+  const [showNotices, setShowNotices] = useState(false);
+  const [editingApiKey, setEditingApiKey] = useState(false);
+  const [apiError, setApiError] = useState('');
   async function testProvider() {
+    setApiError('');
     props.onApiStatusChange('checking');
     try {
       await command('create_realtime_token');
@@ -55,22 +62,30 @@ export default function StudioSettings(props: Props) {
       props.onError('');
     } catch (error) {
       props.onApiStatusChange('error');
-      props.onError(error instanceof Error ? error.message : 'Could not connect to Decart. Check the API key and internet connection.');
+      const message = error instanceof Error ? error.message : 'Could not connect to Decart. Check the API key and internet connection.';
+      setApiError(message);
+      props.onError(message);
     }
   }
 
   async function saveKey() {
     if (!props.secret.trim()) {
-      props.onError('Enter your Decart API key before saving it.');
+      const message = 'Enter your Decart API key before saving it.';
+      setApiError(message);
+      props.onError(message);
       return;
     }
     try {
+      setApiError('');
       await command('save_api_token', { token: props.secret.trim() });
       props.onSecretChange('');
       props.onApiKeySaved(true);
       await testProvider();
-    } catch {
-      props.onError('Could not access the OS keychain.');
+      setEditingApiKey(false);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not access the OS keychain.';
+      setApiError(message);
+      props.onError(message);
     }
   }
 
@@ -81,7 +96,10 @@ export default function StudioSettings(props: Props) {
       props.onApiStatusChange('not-tested');
       props.onNotice('API key removed from the OS keychain.');
       props.onError('');
+      setApiError('');
+      setEditingApiKey(false);
     } catch {
+      setApiError('Could not remove the saved key.');
       props.onError('Could not remove the saved key.');
     }
   }
@@ -91,26 +109,31 @@ export default function StudioSettings(props: Props) {
       <button className="modal-close" aria-label="Close settings" onClick={props.close}><X size={19} /></button>
       <header className="settings-header">
         <span className="settings-brand"><img src="/brand/meno-product-mark-colour.svg" alt="Meno" width="34" height="30" /><span>Meno</span></span>
-        <div className="eyebrow">ONE-TIME SETUP</div>
-        <h2 id="settings-title">Connect your Decart API key</h2>
+        <div className="eyebrow">DEVICE SETTINGS</div>
+        <h2 id="settings-title">{props.apiKeySaved ? 'Decart is connected' : 'Connect your Decart API key'}</h2>
         <p>Meno connects directly to Decart. Your key stays in this device’s OS keychain.</p>
       </header>
       <div className="settings-scroll">
         <section className="settings-section" aria-labelledby="decart-key-title">
-          <div className="settings-section-heading"><KeyRound size={17} /><div><h3 id="decart-key-title">Decart API</h3><p>{props.apiKeySaved ? 'A key is saved on this device.' : 'Add your key to start MenoSwap.'}</p></div></div>
-          <label className="field" htmlFor="decart-api-key">Decart API key<input id="decart-api-key" type="password" value={props.secret} onChange={event => props.onSecretChange(event.target.value)} placeholder="Paste your Decart API key" autoComplete="off" /></label>
-          <div className="settings-key-actions"><button type="button" className="button secondary" onClick={() => void saveKey()}>Save and verify</button>{props.apiKeySaved && <button type="button" className="text-button" onClick={() => void removeKey()}>Remove saved key</button>}</div>
-          <p className={'settings-api-status ' + (props.apiStatus === 'error' ? 'has-error' : '')} role="status">{props.apiStatus === 'checking' ? 'Checking Decart…' : props.apiStatus === 'ready' || props.apiStatus === 'connected' ? 'Decart API is ready.' : props.apiStatus === 'error' ? 'Decart API check failed. Review the message in the studio.' : props.apiKeySaved ? 'Key saved. Verify it before starting.' : 'Not connected yet.'}</p>
-          {props.apiKeySaved && <button type="button" className="text-button" disabled={props.apiStatus === 'checking'} onClick={() => void testProvider()}>Test Decart connection</button>}
+          <div className="settings-section-heading"><KeyRound size={17} /><div><h3 id="decart-key-title">Decart API</h3><p>{props.apiKeySaved ? 'Your private key is saved on this device.' : 'Add your key to start MenoSwap.'}</p></div></div>
+          {props.apiKeySaved === null ? <p className="settings-api-status" role="status">Checking secure key storage…</p> : props.apiKeySaved && !editingApiKey ? <>
+            <div className="settings-key-status" role="status"><span className={'status-dot ' + (props.apiStatus === 'error' ? 'is-error' : props.apiStatus === 'checking' ? 'is-pending' : 'on')} /><span><strong>{props.apiStatus === 'checking' ? 'Checking Decart…' : props.apiStatus === 'error' ? 'Connection needs attention' : props.apiStatus === 'connected' ? 'Decart connected' : props.apiStatus === 'ready' ? 'Decart API ready' : 'Key saved on this device'}</strong><small>Stored in your OS keychain · never shown here</small></span><button type="button" className="button secondary" disabled={props.apiStatus === 'checking'} onClick={() => void testProvider()}><RefreshCw size={14} />Test connection</button></div>
+            <div className="settings-key-actions"><button type="button" className="text-button" onClick={() => { setApiError(''); setEditingApiKey(true); }}>Replace API key</button><button type="button" className="text-button danger-text" onClick={() => void removeKey()}>Remove key</button></div>
+          </> : <>
+            <label className="field" htmlFor="decart-api-key">Decart API key<input id="decart-api-key" type="password" value={props.secret} onChange={event => props.onSecretChange(event.target.value)} placeholder="Paste your Decart API key" autoComplete="off" /></label>
+            <div className="settings-key-actions"><button type="button" className="button secondary" disabled={!props.secret.trim()} onClick={() => void saveKey()}>Save and verify</button>{props.apiKeySaved && <button type="button" className="text-button" onClick={() => { props.onSecretChange(''); setApiError(''); setEditingApiKey(false); }}>Cancel</button>}</div>
+          </>}
+          {apiError && <p className="settings-api-status has-error" role="alert">{apiError}</p>}
         </section>
         <section className="settings-section" aria-labelledby="devices-title">
-          <div className="settings-section-heading"><Camera size={17} /><div><h3 id="devices-title">Camera and microphone</h3><p>Meno asks permission when you start a session.</p></div></div>
+          <div className="settings-section-heading"><Camera size={17} /><div><h3 id="devices-title">Camera and microphone</h3><p>Choose your devices before starting a session.</p></div></div>
           <div className="field"><label htmlFor="settings-camera">Camera</label><span className="settings-camera-control"><select id="settings-camera" value={props.camera} disabled={props.running} onChange={event => props.onCameraChange(event.target.value)}><option value="">{props.cameras === null ? 'Detecting cameras…' : props.cameras.length === 0 ? 'No camera detected' : 'Default camera'}</option>{props.cameras?.map((device, index) => <option key={device.deviceId || index} value={device.deviceId}>{device.label || `Camera ${index + 1}`}</option>)}</select></span></div>
           <div className="field"><label htmlFor="settings-microphone">Microphone</label><span className="settings-camera-control"><select id="settings-microphone" value={props.microphone} disabled={props.running} onChange={event => props.onMicrophoneChange(event.target.value)}><option value="">{props.microphones === null ? 'Detecting microphones…' : props.microphones.length === 0 ? 'Default microphone' : 'Default microphone'}</option>{props.microphones?.map((device, index) => <option key={device.deviceId || index} value={device.deviceId}>{device.label || `Microphone ${index + 1}`}</option>)}</select><button type="button" className="camera-refresh" aria-label="Refresh devices" title="Refresh devices" onClick={() => void props.refreshCameras()}><RefreshCw size={14} /></button></span></div>
         </section>
-        <section className="settings-section settings-privacy" aria-labelledby="settings-privacy-title"><div className="settings-section-heading"><ShieldCheck size={17} /><div><h3 id="settings-privacy-title">Privacy</h3><p>Nothing starts until you press Start camera.</p></div></div><p className="settings-note">Live camera video and microphone audio go directly to Decart for the session. Meno does not record them. Use headphones if you turn on synchronized audio monitoring.</p></section>
+        <p className="settings-privacy-note"><ShieldCheck size={16} /><span>Nothing starts until you choose Start camera. Live camera and microphone media go to Decart for the session; Meno does not record them.</span></p>
       </div>
-      <footer className="settings-footer"><span><Check size={14} />Key storage is protected by your OS.</span><button type="button" className="button apply" onClick={props.close}>Done<Check size={15} /></button></footer>
+      <footer className="settings-footer"><span><Check size={14} />Key storage is protected by your OS.</span><button type="button" className="settings-notices-link" onClick={() => setShowNotices(true)}>Licenses &amp; disclaimer <small>Meno {__MENO_VERSION__}</small></button><button type="button" className="button apply" onClick={props.close}>Done<Check size={15} /></button></footer>
+      {showNotices && <Suspense fallback={null}><ThirdPartyNoticesDialog close={() => setShowNotices(false)} /></Suspense>}
     </StudioDialog>;
   }
 
@@ -159,6 +182,7 @@ export default function StudioSettings(props: Props) {
       </section>
     </div>
 
-    <footer className="settings-footer"><span><Check size={14} />Changes apply as you make them.</span><button type="button" className="button apply" onClick={props.close}>Done<Check size={15} /></button></footer>
+    <footer className="settings-footer"><span><Check size={14} />Changes apply as you make them.</span><button type="button" className="settings-notices-link" onClick={() => setShowNotices(true)}>About &amp; licenses <small>Meno {__MENO_VERSION__}</small></button><button type="button" className="button apply" onClick={props.close}>Done<Check size={15} /></button></footer>
+    {showNotices && <Suspense fallback={null}><ThirdPartyNoticesDialog close={() => setShowNotices(false)} /></Suspense>}
   </StudioDialog>;
 }

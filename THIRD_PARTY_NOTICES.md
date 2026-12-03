@@ -1,6 +1,6 @@
 # Third-party notices
 
-This is an initial notice inventory, not a completed distribution compliance review. Retain dependency notices in actual installers and generate a full dependency/SBOM report before shipping.
+This is a preliminary inventory, not a completed distribution compliance review. Desktop builds include this notice, the curated `docs/licenses/` texts, available npm and Rust dependency license/notice files, and CycloneDX inventories. The bundled `notices/licenses/npm/index.json` and `notices/licenses/rust/index.json` list collected texts and any missing files. Complete the distribution and license review before commercial shipping.
 
 ## Decart JavaScript SDK 0.2.14
 
@@ -34,6 +34,10 @@ Manrope and DM Sans are bundled through Fontsource. Their SIL Open Font License 
 ## Other software
 
 React, Tauri, Tailwind, Vite, Tokio, SQLx, rusqlite/SQLCipher, keyring, reqwest, nokhwa, LiveKit and their dependencies each have separate licence terms. A dependency licence does not grant rights to a hosted model API. Review static linking, codec, driver, OpenSSL/SQLCipher and platform distribution obligations before release.
+
+## Simple Icons 16.39.0
+
+The desktop studio bundles WhatsApp, Telegram, Zoom, Google Meet and Discord marks from the `simple-icons` package. The package is distributed under CC0-1.0. Simple Icons does not provide separate license metadata for these selected icon entries; the names and marks remain subject to their owners' trademarks and brand guidelines. They are shown only to identify example call apps. Their inclusion does not imply affiliation, endorsement or a native integration with Meno. See the [Simple Icons legal disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) and each brand's current guidelines before redistribution.
 
 Generated illustrative effect images were created for this project. The original supplied MenoCorp branding remains subject to its owner's rights. The source test portrait comes from Unsplash and is a test/illustration asset, not a customer endorsement.
 

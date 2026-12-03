@@ -1,6 +1,7 @@
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
 import { pages, posts } from "../web/landing/content.mjs";
 import { lookDeck } from "../web/landing/look-deck.mjs";
+import { renderThirdPartyNoticesPage } from "./third-party-notices.mjs";
 
 const supplied = process.env.MENO_SITE_ORIGIN ?? "";
 let origin = "";
@@ -39,6 +40,10 @@ const mark = `<img src="/brand/meno-product-mark-colour.svg" width="35" height="
 const brand = `<a class="logo" href="/" aria-label="Meno home">${mark}<b>meno<span>.</span></b></a>`;
 const nav = `<div class="reading-progress" aria-hidden="true"></div><nav class="site-nav" aria-label="Primary">${brand}<div class="desktop-links"><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits</a><a href="/landing/blog/">Journal</a></div><div class="nav-end"><a class="nav-studio" href="/studio/" data-studio-entry>Enter the studio ↗</a><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation"><span></span><span></span></button></div></nav><div id="mobile-menu" hidden><a href="/landing/features/">Possibilities</a><a href="/landing/character-swap/">Character Swap</a><a href="/landing/pricing/">Credits & licence</a><a href="/landing/blog/">Journal</a><a href="/landing/faq/">Questions</a><a href="/studio/" data-studio-entry>Enter the studio</a></div>`;
 export const footer = `<footer class="wrap editorial-footer"><div class="footer-directory"><div>${brand}<p>A new look. Still you.<br>MenoCorp · Smarter. Together.</p></div><nav aria-label="Product"><span class="label">THE STUDIO</span><a href="/landing/character-swap/">Character Swap</a><a href="/landing/features/">All possibilities</a><a href="/landing/how-it-works/">How it works</a><a href="/landing/pricing/">Credits & licence</a><a href="/landing/download/">Platform readiness</a></nav><nav aria-label="Resources"><span class="label">A CLEARER PICTURE</span><a href="/landing/blog/">The Meno journal</a><a href="/landing/faq/">Questions & answers</a><a href="/landing/about/">About MenoCorp</a><a href="/landing/privacy/">Privacy notice</a><a href="/landing/terms/">Terms & licence</a></nav></div><div class="footer-bottom"><span>© 2026 MenoCorp. All rights reserved.</span><span>Evaluation release · illustrative visuals</span><a href="#top">BACK TO TOP ↑</a></div></footer>`;
+const publicFooter = footer.replace(
+  '<a href="/landing/terms/">Terms & licence</a>',
+  '<a href="/landing/terms/">Terms & licence</a><a href="/landing/third-party-notices/">Third-party notices</a>',
+);
 export const demo = `<section class="swap-film wrap" id="character-film" aria-labelledby="film-title"><div class="film-heading"><div><span class="label">A CHARACTER DIRECTION / CONCEPT FILM</span><h2 id="film-title">Keep the movement.<br><em>Explore the possibility.</em></h2></div><p>A short visual concept for the reference-led workflow. This is an animated illustration, not footage from a live MenoSwap session.</p></div><figure class="demo-player"><video id="character-demo" width="1280" height="720" controls playsinline preload="none" data-poster="/media/character-swap-poster.jpg" aria-describedby="film-caption"><source src="/media/character-swap-concept.mp4" type="video/mp4"><track kind="captions" src="/media/character-swap-en.vtt" srclang="en" label="English" default><p>Your browser cannot play this video. ${'<a href="/media/character-swap-concept.mp4">Download the illustrative concept film</a>'}.</p></video><figcaption id="film-caption"><span>08 SECONDS / CONCEPT FILM / NO AUDIO</span><span>Generated fictional adult · illustrative transformation</span></figcaption></figure><a class="underlined-link" href="/landing/character-swap/">Explore Character Swap <span aria-hidden="true">↗</span></a></section>`;
 const sourceReelClips = [
   {
@@ -252,7 +257,7 @@ for (const page of all) {
     (page.slug === "features" ? lookDeck : "");
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00091f">${meta(page, path, schemas)}<link rel="stylesheet" href="/landing/style.css"><link rel="stylesheet" href="/landing/editorial.css"></head><body class="editorial-page ${page.article ? "article-page" : ""}" id="top"><a class="skip-link" href="#content">Skip to content</a>${nav}<main id="content" class="wrap editorial-main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Meno</a><span aria-hidden="true">/</span>${page.article ? '<a href="/landing/blog/">Journal</a><span aria-hidden="true">/</span>' : ""}<span aria-current="page">${page.article ? "Field note" : page.eyebrow.split("/")[0]}</span></nav><header class="editorial-hero"><span class="label">${page.eyebrow}</span><h1>${page.title}</h1><p>${page.lead}</p></header>${content}${page.faqs ? faqBlock(page.faqs) : ""}${page.related ? related(page.related) : ""}${page.slug === "start" ? "" : `<section class="page-invite"><span class="label">YOUR NEXT POINT OF VIEW</span><h2>A little more<br><em>possibility.</em></h2><a href="/studio/" data-studio-entry>Prepare your studio <span aria-hidden="true">↗</span></a></section>`}</main>${footer}<script type="module" src="/landing/enhancements.js"></script></body></html>`;
   mkdirSync("web/landing/" + page.slug, { recursive: true });
-  writeFileSync("web/landing/" + page.slug + "/index.html", html);
+  writeFileSync("web/landing/" + page.slug + "/index.html", html.replace(footer, publicFooter));
 }
 // Keep the hand-crafted home page; replace only bounded generated sections and metadata.
 let home = readFileSync("web/landing/index.html", "utf8");
@@ -305,9 +310,9 @@ home = home.replace(
   /<!-- MENO_DIRECTORY -->[\s\S]*?<!-- \/MENO_DIRECTORY -->/g,
   "",
 );
-const directory = footer.slice(
-  footer.indexOf('<div class="footer-directory">'),
-  footer.indexOf('<div class="footer-bottom">'),
+const directory = publicFooter.slice(
+  publicFooter.indexOf('<div class="footer-directory">'),
+  publicFooter.indexOf('<div class="footer-bottom">'),
 );
 home = home.replace(
   '<div class="footer-top">',
@@ -323,9 +328,17 @@ const rootHome = home
   .replaceAll('href="./style.css"', 'href="/landing/style.css"')
   .replaceAll('src="./site.js"', 'src="/landing/site.js"');
 writeFileSync("web/index.html", rootHome);
+const noticeMarkdown = readFileSync("THIRD_PARTY_NOTICES.md", "utf8");
+const noticeLicenseFiles = [...readdirSync("docs/licenses").filter((name) => name.endsWith(".txt")), "stageshow-MIT.txt"];
+mkdirSync("web/landing/third-party-notices", { recursive: true });
+writeFileSync(
+  "web/landing/third-party-notices/index.html",
+  renderThirdPartyNoticesPage(noticeMarkdown, noticeLicenseFiles),
+);
 const paths = [
   "/",
   ...all.map((page) => "/landing/" + page.slug + "/"),
+  "/landing/third-party-notices/",
 ];
 writeFileSync(
   "web/public/robots.txt",
